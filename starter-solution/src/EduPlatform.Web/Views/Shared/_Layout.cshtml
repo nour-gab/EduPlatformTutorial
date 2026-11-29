@@ -43,8 +43,14 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item">
-                            <a asp-controller="Account" asp-action="Logout"
-                               class="nav-link link-dark">Sign out</a>
+                            <a asp-controller="MyCourses" asp-action="Index"
+                               class="nav-link link-dark">My courses</a>
+                        </li>
+                        <li class="nav-item">
+                            @* Logout is [HttpPost] + antiforgery, so it must be a form, not a link. *@
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="nav-link link-dark btn btn-link">Sign out</button>
+                            </form>
                         </li>
                     }
                     else

@@ -89,6 +89,53 @@ public class CourseTests
         act.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void ReviewFlow_SubmitThenApprove_Publishes()
+    {
+        var course = CreateCourse();
+        course.AddLesson("Intro", 0, "x");
+
+        course.SubmitForReview();
+        course.Status.Should().Be(CourseStatus.PendingReview);
+
+        course.Approve();
+        course.Status.Should().Be(CourseStatus.Published);
+        course.DomainEvents.Should().Contain(e => e is CoursePublishedEvent);
+    }
+
+    [Fact]
+    public void Reject_ReturnsCourseToDraft()
+    {
+        var course = CreateCourse();
+        course.AddLesson("Intro", 0, "x");
+        course.SubmitForReview();
+
+        course.Reject();
+
+        course.Status.Should().Be(CourseStatus.Draft);
+    }
+
+    [Fact]
+    public void SubmitForReview_RejectsCourseWithoutLessons()
+    {
+        var course = CreateCourse();
+
+        var act = () => course.SubmitForReview();
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Approve_RequiresPendingReview()
+    {
+        var course = CreateCourse();
+        course.AddLesson("Intro", 0, "x");
+
+        var act = () => course.Approve();
+
+        act.Should().Throw<DomainException>();
+    }
+
     private static Course CreateCourse() => Course.Create(
         new CourseSlug("clean-architecture"),
         "Clean Architecture",

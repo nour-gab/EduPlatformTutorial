@@ -1,0 +1,133 @@
+@model EduPlatform.Web.Controllers.AdminDashboardVm
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Admin dashboard";
+    var chartData = JsonSerializer.Serialize(new
+    {
+        enrollments = new
+        {
+            dates = Model.Enrollments.Dates.Select(d => d.ToString("yyyy-MM-dd")),
+            counts = Model.Enrollments.Counts,
+        },
+        categories = new
+        {
+            names = Model.TopCategories.Select(c => c.Name),
+            revenue = Model.TopCategories.Select(c => c.TotalRevenue),
+            colors = Model.TopCategories.Select(c => c.ColorHex),
+        },
+    });
+    var kpis = new (string Label, string Value, string? Link)[]
+    {
+        ("Total students", Model.Stats.TotalStudents.ToString("N0"), null),
+        ("Total courses", Model.Stats.TotalCourses.ToString("N0"), null),
+        ("Active enrollments", Model.Stats.TotalEnrollments.ToString("N0"), null),
+        ("Total revenue", Model.Stats.TotalRevenueUsd.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US")), null),
+        ("Pending approvals", Model.Stats.PendingCourses.ToString("N0"), Url.Action("PendingCourses")),
+    };
+    var statsUpdated = Model.TopCategories.Count > 0 ? Model.TopCategories.Max(c => c.UpdatedAtUtc) : (DateTime?)null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Admin dashboard</h1>
+    <a asp-action="PendingCourses" class="btn btn-outline-success btn-sm">Review pending courses</a>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mb-4">
+    @foreach (var k in kpis)
+    {
+        <div class="col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">@k.Label</div>
+                    @if (k.Link is not null)
+                    {
+                        <a href="@k.Link" class="h3 mb-0 text-decoration-none">@k.Value</a>
+                    }
+                    else
+                    {
+                        <div class="h3 mb-0">@k.Value</div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">New enrollments (last 30 days)</h2>
+        <canvas id="enrollmentsChart" height="110" aria-label="Enrollments per day bar chart" role="img"></canvas>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="h5 mb-0">Top categories by revenue</h2>
+            <span class="text-muted small">
+                @(statsUpdated is null ? "Rollup not built yet" : $"Rollup updated {statsUpdated:yyyy-MM-dd HH:mm} UTC · refreshes every 15 min")
+            </span>
+        </div>
+        @if (Model.TopCategories.Count == 0)
+        {
+            <p class="text-muted mb-0">No category stats yet. They're built at startup and every 15 minutes.</p>
+        }
+        else
+        {
+            <canvas id="categoriesChart" height="110" aria-label="Revenue per category bar chart" role="img"></canvas>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Category</th><th class="text-end">Revenue</th><th class="text-end">Enrollments</th><th class="text-end">Reviews</th><th class="text-end">Avg rating</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.TopCategories)
+                        {
+                            <tr>
+                                <td><span class="d-inline-block rounded-circle me-2" style="width:10px;height:10px;background:@c.ColorHex"></span>@c.Name</td>
+                                <td class="text-end">@c.TotalRevenue.ToString("N2")</td>
+                                <td class="text-end">@c.TotalEnrollments</td>
+                                <td class="text-end">@c.TotalReviews</td>
+                                <td class="text-end">@(c.TotalReviews > 0 ? c.AverageRating.ToString("0.0") : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Recent admin actions <span class="text-muted small fw-normal">(audit log)</span></h2>
+        @if (Model.RecentActions.Count == 0)
+        {
+            <p class="text-muted mb-0">No admin actions recorded yet. Approve or reject a pending course to create one.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Entity</th></tr></thead>
+                    <tbody>
+                        @foreach (var a in Model.RecentActions)
+                        {
+                            <tr title="@a.Details">
+                                <td class="text-nowrap">@a.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@a.AdminName</td>
+                                <td><code>@a.Action</code></td>
+                                <td class="small text-muted">@a.EntityId</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<script type="application/json" id="dashboard-data">@Html.Raw(chartData)</script>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
+}

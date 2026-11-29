@@ -37,10 +37,14 @@ builder.Services.AddDbContext<ApplicationDbContext>(opts =>
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(Marker).Assembly);
+    // Ch.20: admin read handlers live in Persistence (DbContext bypass, Ch.07 §7.8).
+    cfg.RegisterServicesFromAssembly(typeof(ApplicationDbContext).Assembly);
     cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
     cfg.AddOpenBehavior(typeof(CachingBehavior<,>));
     cfg.AddOpenBehavior(typeof(TransactionBehavior<,>));
+    // Ch.20: after TransactionBehavior = inside the transaction, so the audit row commits with the command.
+    cfg.AddOpenBehavior(typeof(EduPlatform.Application.Admin.Behaviors.AdminAuditBehavior<,>));
     cfg.AddOpenBehavior(typeof(UnhandledExceptionBehavior<,>));
 });
 
@@ -128,6 +132,8 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserLookupService, UserLookupService>();
 builder.Services.AddScoped<ICurrentUserService, EduPlatform.Web.Infrastructure.CurrentUserService>();
 builder.Services.AddScoped<IWeeklyActivityService, WeeklyActivityService>();
+builder.Services.AddScoped<EduPlatform.Persistence.Admin.CategoryStatsRefresher>();
+builder.Services.AddHostedService<EduPlatform.Web.Infrastructure.CategoryStatsHostedService>();
 
 // 6b. Cache (Ch.08) — MemoryCache for dev/single-instance; SQL distributed for prod multi-instance
 if (builder.Configuration["Cache:UseDistributedCache"] == "true")

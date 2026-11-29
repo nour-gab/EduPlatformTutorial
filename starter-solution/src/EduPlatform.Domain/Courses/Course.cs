@@ -68,6 +68,35 @@ public class Course : BaseEntity
 		MarkUpdated();
 	}
 
+	/// <summary>Instructor asks for publication (Ch.20). Draft → PendingReview.</summary>
+	public void SubmitForReview()
+	{
+		if (Status != CourseStatus.Draft)
+			throw new DomainException("Only draft courses can be submitted for review.");
+		if (_lessons.Count == 0)
+			throw new DomainException("Cannot submit a course with zero lessons.");
+		Status = CourseStatus.PendingReview;
+		MarkUpdated();
+	}
+
+	/// <summary>Admin approves a submitted course. PendingReview → Published.</summary>
+	public void Approve()
+	{
+		if (Status != CourseStatus.PendingReview)
+			throw new DomainException("Only courses pending review can be approved.");
+		Status = CourseStatus.Draft; // Publish() performs the transition + raises CoursePublishedEvent
+		Publish();
+	}
+
+	/// <summary>Admin sends a submitted course back to the instructor. PendingReview → Draft.</summary>
+	public void Reject()
+	{
+		if (Status != CourseStatus.PendingReview)
+			throw new DomainException("Only courses pending review can be rejected.");
+		Status = CourseStatus.Draft;
+		MarkUpdated();
+	}
+
 	public void Archive()
 	{
 		if (Status != CourseStatus.Published)

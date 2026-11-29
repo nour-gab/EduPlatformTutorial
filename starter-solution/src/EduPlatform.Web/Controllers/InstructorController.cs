@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Ardalis.Result;
 using EduPlatform.Application.Courses.Commands.ArchiveCourse;
 using EduPlatform.Application.Courses.Commands.CreateCourse;
-using EduPlatform.Application.Courses.Commands.PublishCourse;
+using EduPlatform.Application.Courses.Commands.SubmitCourseForReview;
 using EduPlatform.Application.Courses.Commands.UpdateCourse;
 using EduPlatform.Application.Courses.Queries.GetCategories;
 using EduPlatform.Application.Courses.Queries.GetCourseForEdit;
@@ -58,7 +58,7 @@ public class InstructorController : Controller
             return await WizardView(vm);
         }
 
-        TempData["Success"] = "Course created as a draft. Publish it from the list when it's ready.";
+        TempData["Success"] = "Course created as a draft. Submit it for review from My courses when it's ready.";
         return RedirectToAction(nameof(Edit), new { id = result.Value });
     }
 
@@ -106,13 +106,14 @@ public class InstructorController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Ch.20: instructors no longer publish directly — an admin approves the submission.
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Publish(Guid id)
+    public async Task<IActionResult> SubmitForReview(Guid id)
     {
-        var result = await _mediator.Send(new PublishCourseCommand(id));
+        var result = await _mediator.Send(new SubmitCourseForReviewCommand(id));
         if (result.Status == ResultStatus.Forbidden) return Forbid();
-        if (result.IsSuccess) TempData["Success"] = "Course published.";
-        else TempData["Error"] = ErrorMessage(result, "Could not publish course.");
+        if (result.IsSuccess) TempData["Success"] = "Course submitted for review. An admin will approve it shortly.";
+        else TempData["Error"] = ErrorMessage(result, "Could not submit course.");
         return RedirectToAction(nameof(Index));
     }
 

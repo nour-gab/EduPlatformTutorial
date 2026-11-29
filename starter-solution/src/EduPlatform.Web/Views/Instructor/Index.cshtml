@@ -67,6 +67,7 @@
                                         EduPlatform.Domain.Courses.CourseStatus.Published => ("bg-success", "Published"),
                                         EduPlatform.Domain.Courses.CourseStatus.Draft     => ("bg-secondary", "Draft"),
                                         EduPlatform.Domain.Courses.CourseStatus.Archived  => ("bg-warning text-dark", "Archived"),
+                                        EduPlatform.Domain.Courses.CourseStatus.PendingReview => ("bg-info text-dark", "Pending review"),
                                         _ => ("bg-secondary", course.Status.ToString())
                                     };
                                 }
@@ -91,12 +92,12 @@
 
                                 @if (course.Status == EduPlatform.Domain.Courses.CourseStatus.Draft)
                                 {
-                                    <form asp-action="Publish" asp-route-id="@course.Id"
+                                    <form asp-action="SubmitForReview" asp-route-id="@course.Id"
                                           method="post" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-sm btn-success me-1"
-                                                onclick="return confirm('Publish this course?')">
-                                            Publish
+                                                onclick="return confirm('Submit this course for admin review?')">
+                                            Submit for review
                                         </button>
                                     </form>
                                 }

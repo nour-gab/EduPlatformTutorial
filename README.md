@@ -95,8 +95,8 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 | Role       | Email                        | Password         | What to try                                   |
 |------------|------------------------------|------------------|-----------------------------------------------|
 | Instructor | `instructor@eduplatform.dev` | `Instructor123!` | `/Instructor` — create / edit / publish courses |
-| Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — admin dashboard                     |
-| Student    | register at `/Account/Register` | (your choice, e.g. `Student123!`) | enroll, `/MyCourses`, `/learn/{slug}`, reviews |
+| Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — KPIs, charts, approve pending courses |
+| Student    | `student1@eduplatform.dev` … `student8@eduplatform.dev` | `Student123!` | seeded with enrollments; or register your own at `/Account/Register` |
 
 ### Manual test checklist
 
@@ -104,15 +104,20 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 2. `/course/{slug}` — course detail with lessons and reviews; `/course/does-not-exist` shows the 404 page.
 3. Register a student → **Enroll** on a course → it appears in `/MyCourses` → open `/learn/{slug}`.
 4. Log in as the instructor → `/Instructor` → **New course**: fill Basics, add 2–3 lessons, set a price, save.
-   Then **Publish** it from the list and open `/course/{slug}`. Open its Edit page in two tabs and save both:
-   the second save shows "modified by someone else" (Ch.19 optimistic concurrency).
-5. Log in as the admin → `/Admin`. A student visiting `/Instructor` or `/Admin` is redirected to Access Denied.
-6. `dotnet test` from `starter-solution/` runs the unit tests.
+   Then **Submit for review** from the list (status becomes *Pending review*). Open its Edit page in two tabs and
+   save both: the second save shows "modified by someone else" (Ch.19 optimistic concurrency).
+5. Log in as the admin → `/Admin`: 5 KPI cards, the 30-day enrollments chart, top categories by revenue
+   (rollup refreshed at startup and every 15 min) and the audit log. **Review pending courses** → Approve or
+   Reject; each action adds an `AdminActionLogs` row shown under *Recent admin actions*. The approved course is
+   now public at `/course/{slug}`.
+6. A student visiting `/Instructor` or `/Admin` is redirected to Access Denied. **Sign out** from the navbar.
+7. `dotnet test` from `starter-solution/` runs the unit tests.
 
 ### Resetting the development database
 
-The schema is a single baseline migration (`Persistence/Migrations/*_InitialCreate`), built from the
-`Persistence/Configurations/` classes described in Ch.05. If your local database was created from an older
+The schema is the baseline migration (`Persistence/Migrations/*_InitialCreate`, built from the
+`Persistence/Configurations/` classes described in Ch.05) plus `*_AdminDashboard` (Ch.20: `AdminActionLogs`, `CategoryStats`).
+`starter-solution/migrations/InitialCreate.sql` is an idempotent script of all migrations. If your local database was created from an older
 migration history, drop it and let Development startup recreate and reseed it:
 
 ```bash

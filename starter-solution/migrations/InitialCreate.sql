@@ -462,3 +462,87 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    CREATE TABLE [AdminActionLogs] (
+        [Id] uniqueidentifier NOT NULL,
+        [AdminId] uniqueidentifier NOT NULL,
+        [Action] nvarchar(100) NOT NULL,
+        [EntityType] nvarchar(100) NOT NULL,
+        [EntityId] uniqueidentifier NULL,
+        [Details] nvarchar(max) NOT NULL,
+        [OccurredAtUtc] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetime2 NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_AdminActionLogs] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    CREATE TABLE [CategoryStats] (
+        [CategoryId] uniqueidentifier NOT NULL,
+        [TotalRevenue] decimal(18,2) NOT NULL,
+        [TotalEnrollments] int NOT NULL,
+        [TotalReviews] int NOT NULL,
+        [AverageRating] decimal(2,1) NOT NULL,
+        [UpdatedAtUtc] datetime2 NOT NULL DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_CategoryStats] PRIMARY KEY ([CategoryId]),
+        CONSTRAINT [FK_CategoryStats_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    CREATE INDEX [IX_AdminActionLogs_Entity] ON [AdminActionLogs] ([EntityType], [EntityId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    CREATE INDEX [IX_AdminActionLogs_OccurredAtUtc] ON [AdminActionLogs] ([OccurredAtUtc] DESC);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    CREATE INDEX [IX_CategoryStats_TotalRevenue] ON [CategoryStats] ([TotalRevenue] DESC);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129144210_AdminDashboard'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261129144210_AdminDashboard', N'8.0.2');
+END;
+GO
+
+COMMIT;
+GO
+

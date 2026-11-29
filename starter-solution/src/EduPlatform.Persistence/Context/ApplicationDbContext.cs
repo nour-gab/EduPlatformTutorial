@@ -1,8 +1,10 @@
+using EduPlatform.Domain.Admin;
 using EduPlatform.Domain.Common;
 using EduPlatform.Domain.Courses;
 using EduPlatform.Domain.Enrollment;
 using EduPlatform.Domain.Reviews;
 using EduPlatform.Infrastructure.Identity;
+using EduPlatform.Persistence.ReadModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +18,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<CourseProgress> CourseProgress => Set<CourseProgress>();
+    public DbSet<AdminActionLog> AdminActionLogs => Set<AdminActionLog>();
+    public DbSet<CategoryStat> CategoryStats => Set<CategoryStat>();
 
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
