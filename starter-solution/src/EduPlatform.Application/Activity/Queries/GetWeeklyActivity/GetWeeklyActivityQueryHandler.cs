@@ -11,7 +11,6 @@ namespace EduPlatform.Application.Activity.Queries.GetWeeklyActivity;
 /// Returns the current week's activity data for the authenticated student.
 /// Powers the bar chart in the profile sidebar (Ch.18 §18.5).
 /// </summary>
-[Cached(60)]
 public class GetWeeklyActivityQueryHandler
     : IRequestHandler<GetWeeklyActivityQuery, Result<WeeklyActivityDto>>
 {

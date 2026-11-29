@@ -65,6 +65,33 @@ public class EnrollmentTests
             .Which.MinutesWatched.Should().Be(25);
     }
 
+    [Fact]
+    public void CompleteLesson_CreditsOnce_AndCompletesEnrollmentWhenAllLessonsDone()
+    {
+        var enrollment = CreateEnrollment();
+        var l1 = Guid.NewGuid();
+        var l2 = Guid.NewGuid();
+        var lessons = new[] { l1, l2 };
+
+        enrollment.CompleteLesson(l1, lessons, 10).Should().BeTrue();
+        enrollment.Status.Should().Be(EnrollmentStatus.InProgress);
+        enrollment.CompleteLesson(l1, lessons, 10).Should().BeFalse(); // already completed
+
+        enrollment.CompleteLesson(l2, lessons, 5).Should().BeTrue();
+        enrollment.Status.Should().Be(EnrollmentStatus.Completed);
+        enrollment.Progress.Sum(p => p.MinutesWatched).Should().Be(15);
+    }
+
+    [Fact]
+    public void CompleteLesson_RejectsLessonFromAnotherCourse()
+    {
+        var enrollment = CreateEnrollment();
+
+        var act = () => enrollment.CompleteLesson(Guid.NewGuid(), new[] { Guid.NewGuid() }, 10);
+
+        act.Should().Throw<DomainException>();
+    }
+
     private static Enrollment CreateEnrollment() => Enrollment.Enroll(
         Guid.NewGuid(),
         Guid.NewGuid());

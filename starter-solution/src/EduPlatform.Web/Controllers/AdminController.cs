@@ -19,8 +19,8 @@ public class AdminController : Controller
 
     public AdminController(IMediator mediator) => _mediator = mediator;
 
-    // GET /Admin — short HTTP cache instead of [Cached]: freshness matters here (§20.3)
-    [ResponseCache(Duration = 30, Location = ResponseCacheLocation.Client)]
+    // GET /Admin — no [Cached]: freshness matters here (§20.3). The chapter's [ResponseCache(30)] is
+    // omitted: pages containing antiforgery tokens (the navbar's sign-out form) are always no-store.
     public async Task<IActionResult> Index()
     {
         var stats = await _mediator.Send(new GetDashboardStatsQuery());

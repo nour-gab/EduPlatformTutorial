@@ -1,0 +1,41 @@
+@model ProfileVm
+@{
+    ViewData["Title"] = "Your profile";
+}
+
+<h1 class="h3 mb-4">Your profile</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Profile" method="post">
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input class="form-control" value="@Model.Email" disabled />
+            </div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AvatarUrl" class="form-label"></label>
+                <input asp-for="AvatarUrl" class="form-control" placeholder="https://…" />
+                <div class="form-text">Leave empty to show your initials.</div>
+                <span asp-validation-for="AvatarUrl" class="text-danger small"></span>
+            </div>
+            <input type="hidden" asp-for="Email" />
+            <button type="submit" class="btn btn-success">Save</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

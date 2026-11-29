@@ -14,7 +14,6 @@ namespace EduPlatform.Application.Enrollment.Queries.GetMyCourses;
 /// Returns the authenticated student's active enrollments with course details.
 /// As described in Ch.18 §18.3.
 /// </summary>
-[Cached(60)]
 public class GetMyCoursesQueryHandler
     : IRequestHandler<GetMyCoursesQuery, Result<IReadOnlyList<MyCourseDto>>>
 {

@@ -10,7 +10,6 @@ using MediatR;
 
 namespace EduPlatform.Application.Reviews.Commands.AddReview;
 
-[InvalidatesCache("CourseDetail:{CourseId}")]
 public class AddReviewCommandHandler
     : IRequestHandler<AddReviewCommand, Result<Guid>>
 {

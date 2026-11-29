@@ -1,0 +1,27 @@
+@* Weekly activity widget (Ch.18 §18.5 / Ch.21). Pure CSS bars — no chart library needed for 7 values. *@
+@model EduPlatform.Application.Activity.Queries.GetWeeklyActivity.WeeklyActivityDto
+@{
+    var days = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
+    var max = Math.Max(1, Model.MinutesByDay.Max());
+    var todayIndex = ((int)DateTime.UtcNow.DayOfWeek + 6) % 7;
+    var hours = Model.TotalMinutes / 60;
+    var minutes = Model.TotalMinutes % 60;
+}
+<div class="sidebar-card mb-3">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <span class="small text-muted">Activity this week</span>
+        <span class="fw-semibold">@(hours > 0 ? $"{hours}h " : "")@(minutes)m</span>
+    </div>
+    <div class="activity-bars" role="img"
+         aria-label="Minutes studied per day this week: @string.Join(", ", days.Select((d, i) => $"{d} {Model.MinutesByDay[i]}"))">
+        @for (var i = 0; i < 7; i++)
+        {
+            var pct = Model.MinutesByDay[i] * 100 / max;
+            <div class="activity-bar-col" title="@days[i]: @Model.MinutesByDay[i] min">
+                <div class="activity-bar @(i == todayIndex ? "is-today" : "")" style="height: @(Math.Max(pct, 4))%"></div>
+                <div class="activity-bar-label @(i == todayIndex ? "fw-semibold" : "")">@days[i]</div>
+            </div>
+        }
+    </div>
+    <div class="small text-success fw-semibold">@Model.PerformanceLabel</div>
+</div>

@@ -546,3 +546,48 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129145331_WeeklyActivity'
+)
+BEGIN
+    CREATE TABLE [WeeklyActivity] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentId] uniqueidentifier NOT NULL,
+        [WeekStartUtc] date NOT NULL,
+        [MinutesByDay] nvarchar(100) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetime2 NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_WeeklyActivity] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129145331_WeeklyActivity'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UQ_WeeklyActivity_Student_Week] ON [WeeklyActivity] ([StudentId], [WeekStartUtc]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129145331_WeeklyActivity'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261129145331_WeeklyActivity', N'8.0.2');
+END;
+GO
+
+COMMIT;
+GO
+

@@ -1,4 +1,6 @@
 using Ardalis.Result;
+using EduPlatform.Application.Enrollment.Commands.CompleteLesson;
+using EduPlatform.Application.Enrollment.Commands.UpdateLessonProgress;
 using EduPlatform.Application.Enrollment.Queries.GetLearningCourse;
 using EduPlatform.Application.Enrollment.Queries.GetMyCourses;
 using MediatR;
@@ -40,10 +42,23 @@ public class MyCoursesController : Controller
 
     [HttpPost("learn/{courseSlug}/complete/{lessonOrder:int}")]
     [ValidateAntiForgeryToken]
-    public IActionResult MarkLessonCompleted(string courseSlug, int lessonOrder)
-        => RedirectToAction(nameof(Learn), new { courseSlug, order = lessonOrder + 1 });
+    public async Task<IActionResult> MarkLessonCompleted(string courseSlug, int lessonOrder, bool isLast = false)
+    {
+        var result = await _mediator.Send(new CompleteLessonCommand(courseSlug, lessonOrder));
+        if (result.Status == ResultStatus.Forbidden) return Forbid();
+        if (result.Status == ResultStatus.NotFound) return NotFound();
+        if (!result.IsSuccess) TempData["Error"] = result.Errors.FirstOrDefault() ?? "Could not save progress.";
 
+        // Move on to the next lesson (stay on the last one).
+        return RedirectToAction(nameof(Learn), new { courseSlug, order = isLast ? lessonOrder : lessonOrder + 1 });
+    }
+
+    /// <summary>Heartbeat from lesson-progress.js: one minute of study on the open lesson.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult RecordProgress() => Ok();
+    public async Task<IActionResult> RecordProgress(string courseSlug, Guid lessonId, int minutes = 1)
+    {
+        var result = await _mediator.Send(new UpdateLessonProgressCommand(courseSlug, lessonId, minutes));
+        return result.IsSuccess ? NoContent() : StatusCode(result.Status == ResultStatus.NotFound ? 404 : 400);
+    }
 }

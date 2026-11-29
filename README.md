@@ -102,7 +102,10 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 
 1. `/` — home page lists courses; click a category chip (the popular grid refreshes via HTMX, URL updates).
 2. `/course/{slug}` — course detail with lessons and reviews; `/course/does-not-exist` shows the 404 page.
-3. Register a student → **Enroll** on a course → it appears in `/MyCourses` → open `/learn/{slug}`.
+3. Register a student (or log in as `student1@eduplatform.dev`) → **Enroll** on a course → it appears in
+   `/MyCourses` and in the right-hand **sidebar** → open `/learn/{slug}` and click **Mark complete**: the sidebar's
+   "x/y lessons" and *Activity this week* update immediately (keeping the lesson open also adds a minute per minute).
+   **Edit** on the sidebar card opens `/Account/Profile`; saving a new name refreshes the sidebar (Ch.21 caching).
 4. Log in as the instructor → `/Instructor` → **New course**: fill Basics, add 2–3 lessons, set a price, save.
    Then **Submit for review** from the list (status becomes *Pending review*). Open its Edit page in two tabs and
    save both: the second save shows "modified by someone else" (Ch.19 optimistic concurrency).
@@ -116,7 +119,7 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 ### Resetting the development database
 
 The schema is the baseline migration (`Persistence/Migrations/*_InitialCreate`, built from the
-`Persistence/Configurations/` classes described in Ch.05) plus `*_AdminDashboard` (Ch.20: `AdminActionLogs`, `CategoryStats`).
+`Persistence/Configurations/` classes described in Ch.05) plus `*_AdminDashboard` (Ch.20: `AdminActionLogs`, `CategoryStats`) and `*_WeeklyActivity` (Ch.21 sidebar chart).
 `starter-solution/migrations/InitialCreate.sql` is an idempotent script of all migrations. If your local database was created from an older
 migration history, drop it and let Development startup recreate and reseed it:
 

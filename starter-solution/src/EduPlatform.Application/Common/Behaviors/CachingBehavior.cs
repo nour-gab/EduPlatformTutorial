@@ -1,16 +1,26 @@
 using System.Reflection;
+using Ardalis.Result;
 using EduPlatform.Application.Common.Caching;
 using EduPlatform.Application.Common.Interfaces;
 using MediatR;
 
 namespace EduPlatform.Application.Common.Behaviors;
 
+/// <summary>
+/// Cache-aside for queries marked [Cached] and key removal for commands marked [InvalidatesCache]
+/// (Ch.08, extended in Ch.21 for per-user keys).
+/// </summary>
 public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
     private readonly ICacheService _cache;
+    private readonly ICurrentUserService _currentUser;
 
-    public CachingBehavior(ICacheService cache) => _cache = cache;
+    public CachingBehavior(ICacheService cache, ICurrentUserService currentUser)
+    {
+        _cache = cache;
+        _currentUser = currentUser;
+    }
 
     public async Task<TResponse> Handle(
         TRequest request,
@@ -26,8 +36,8 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
             var response = await next();
             foreach (var attr in invalidates)
             {
-                var key = InterpolateKey(attr.Key, request);
-                await _cache.RemoveAsync(key, ct);
+                if (TryBuildKey(attr.Key, request, out var key))
+                    await _cache.RemoveAsync(key, ct);
             }
             return response;
         }
@@ -36,28 +46,44 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
         var cached = requestType.GetCustomAttribute<CachedAttribute>();
         if (cached is null) return await next();
 
-        // Build a deterministic cache key from all request properties
-        var props = requestType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
-        var keyParts = string.Join("_", props.Select(p => $"{p.Name}={p.GetValue(request)}"));
-        var cacheKey = $"{requestType.FullName}:{keyParts}";
+        string cacheKey;
+        if (cached.Key is not null)
+        {
+            // Per-user templates with no signed-in user: don't cache at all.
+            if (!TryBuildKey(cached.Key, request, out cacheKey)) return await next();
+        }
+        else
+        {
+            var props = requestType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            var keyParts = string.Join("_", props.Select(p => $"{p.Name}={p.GetValue(request)}"));
+            cacheKey = $"{requestType.FullName}:{keyParts}";
+        }
 
         var hit = await _cache.GetAsync<TResponse>(cacheKey, ct);
         if (hit is not null) return hit;
 
         var result = await next();
+
+        // Never cache failures (NotFound, Unauthorized, errors) — they'd stick for the whole TTL.
+        if (result is IResult r && r.Status != ResultStatus.Ok) return result;
+
         await _cache.SetAsync(cacheKey, result, TimeSpan.FromSeconds(cached.TtlSeconds), ct);
         return result;
     }
 
-    private static string InterpolateKey(string template, TRequest request)
+    /// <summary>Fills {Property} from the request and {UserId} from the current user.</summary>
+    private bool TryBuildKey(string template, TRequest request, out string key)
     {
-        var props = request!.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
-        var result = template;
-        foreach (var p in props)
+        key = template;
+        if (key.Contains("{UserId}"))
         {
-            var value = p.GetValue(request)?.ToString() ?? string.Empty;
-            result = result.Replace($"{{{p.Name}}}", value);
+            if (_currentUser.UserId is not { } userId) return false;
+            key = key.Replace("{UserId}", userId.ToString());
         }
-        return result;
+
+        foreach (var p in request.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            key = key.Replace($"{{{p.Name}}}", p.GetValue(request)?.ToString() ?? string.Empty);
+
+        return true;
     }
 }

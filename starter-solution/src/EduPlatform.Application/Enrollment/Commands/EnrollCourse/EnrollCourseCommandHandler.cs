@@ -14,7 +14,6 @@ namespace EduPlatform.Application.Enrollment.Commands.EnrollCourse;
 /// Idempotent: if the student is already enrolled, returns the existing EnrollmentId.
 /// As described in Ch.17 §17.2.
 /// </summary>
-[InvalidatesCache("CourseDetail:{CourseSlug}")]
 public class EnrollCourseCommandHandler : IRequestHandler<EnrollCourseCommand, Result<Guid>>
 {
     private readonly IReadRepository<Course>             _courseReadRepo;

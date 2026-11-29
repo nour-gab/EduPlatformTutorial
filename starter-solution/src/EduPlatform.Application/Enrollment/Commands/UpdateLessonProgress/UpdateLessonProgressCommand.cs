@@ -1,9 +1,14 @@
 using Ardalis.Result;
+using EduPlatform.Application.Common.Caching;
 using MediatR;
 
 namespace EduPlatform.Application.Enrollment.Commands.UpdateLessonProgress;
 
+/// <summary>
+/// Heartbeat from the lesson player: the student spent <paramref name="Minutes"/> on a lesson (Ch.18 §18.6).
+/// </summary>
+[InvalidatesCache("WeeklyActivity:{UserId}")]
 public record UpdateLessonProgressCommand(
-    Guid   CourseId,
+    string CourseSlug,
     Guid   LessonId,
-    double Minutes) : IRequest<Result>;
+    int    Minutes) : IRequest<Result>;

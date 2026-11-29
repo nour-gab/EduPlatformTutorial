@@ -10,7 +10,6 @@ using MediatR;
 
 namespace EduPlatform.Application.Courses.Queries.GetCourseBySlug;
 
-[Cached(ttlSeconds: 60)]
 public class GetCourseBySlugQueryHandler
     : IRequestHandler<GetCourseBySlugQuery, Result<CourseDetailDto>>
 {

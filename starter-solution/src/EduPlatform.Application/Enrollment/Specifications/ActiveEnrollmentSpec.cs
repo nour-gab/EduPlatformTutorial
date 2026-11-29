@@ -11,6 +11,7 @@ public sealed class ActiveEnrollmentSpec : Specification<EnrollmentAggregate>
     {
         Query.Where(e => e.CourseId == courseId
                       && e.StudentId == studentId
-                      && e.Status != EnrollmentStatus.Cancelled);
+                      && e.Status != EnrollmentStatus.Cancelled)
+             .Include(e => e.Progress); // progress counts / completed lessons need it
     }
 }

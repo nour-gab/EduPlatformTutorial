@@ -12,6 +12,7 @@ public sealed class EnrollmentsByStudentSpec : Specification<EnrollmentAggregate
         Query
             .Where(e => e.StudentId == studentId
                      && e.Status != EnrollmentStatus.Cancelled)
+            .Include(e => e.Progress) // progress counts on My Courses need it
             .OrderByDescending(e => e.EnrolledAtUtc);
     }
 }

@@ -1,24 +1,23 @@
-// wwwroot/js/lesson-progress.js — Ch.18 §18.4
-// Polls every 30 seconds to record lesson watch time.
+// wwwroot/js/lesson-progress.js — Ch.18 §18.4 (wired up in Ch.21)
+// While the lesson page is open and visible, send a 1-minute study heartbeat every 60 s.
+// The server clamps the value and adds it to CourseProgress + the WeeklyActivity rollup.
 (function () {
-    var minutesWatched = 0;
+    'use strict';
+    var player = document.getElementById('lesson-player');
     var token = document.querySelector('input[name="__RequestVerificationToken"]');
-    if (!token) return;
+    if (!player || !token) return;
 
     setInterval(function () {
-        minutesWatched += 0.5;
+        if (document.visibilityState !== 'visible') return; // background tabs don't count
         fetch('/MyCourses/RecordProgress', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'RequestVerificationToken': token.value
-            },
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
-                courseSlug:   window.courseSlug   || '',
-                lessonOrder:  window.lessonOrder  || 0,
-                minutes:      minutesWatched,
+                courseSlug: player.dataset.courseSlug,
+                lessonId: player.dataset.lessonId,
+                minutes: 1,
                 __RequestVerificationToken: token.value
             })
         });
-    }, 30000);
+    }, 60000);
 })();

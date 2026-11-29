@@ -71,6 +71,34 @@ public class Enrollment : BaseEntity
         progress.AddMinutes(watchedMinutes);
     }
 
+    /// <summary>
+    /// Marks a lesson completed and credits <paramref name="minutes"/> of study time (Ch.18/21).
+    /// Starts the enrollment on first activity and completes it when every lesson is done.
+    /// Returns false when the lesson was already completed (nothing credited).
+    /// </summary>
+    public bool CompleteLesson(Guid lessonId, IReadOnlyCollection<Guid> courseLessonIds, int minutes)
+    {
+        if (Status == EnrollmentStatus.Cancelled)
+            throw new DomainException("Cannot record progress on a cancelled enrollment.");
+        if (!courseLessonIds.Contains(lessonId))
+            throw new DomainException("Lesson does not belong to this course.");
+
+        var progress = _progress.FirstOrDefault(p => p.LessonId == lessonId) ?? CreateProgress(lessonId);
+        if (progress.IsCompleted) return false;
+
+        progress.AddMinutes(minutes);
+        progress.MarkCompleted();
+
+        if (Status == EnrollmentStatus.Enrolled) MarkInProgress();
+        if (Status == EnrollmentStatus.InProgress
+            && courseLessonIds.All(id => _progress.Any(p => p.LessonId == id && p.IsCompleted)))
+        {
+            MarkCompleted();
+        }
+        MarkUpdated();
+        return true;
+    }
+
     private CourseProgress CreateProgress(Guid lessonId)
     {
         var p = new CourseProgress(Id, lessonId);

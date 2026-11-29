@@ -14,6 +14,7 @@ public sealed class EnrollmentByStudentAndCourseSlugSpec : Specification<Enrollm
     {
         Query.Where(e => e.StudentId == studentId
                       && e.CourseId == courseId
-                      && e.Status != EnrollmentStatus.Cancelled);
+                      && e.Status != EnrollmentStatus.Cancelled)
+             .Include(e => e.Progress); // progress counts / completed lessons need it
     }
 }

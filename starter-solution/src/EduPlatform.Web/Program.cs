@@ -5,7 +5,6 @@ using EduPlatform.Application.Common.Interfaces;
 using EduPlatform.Infrastructure.Caching;
 using EduPlatform.Infrastructure.Identity;
 using EduPlatform.Infrastructure.Services;
-using EduPlatform.Infrastructure.Activity;
 using EduPlatform.Persistence.Context;
 using EduPlatform.Persistence.Repositories;
 using EduPlatform.Persistence.Seed;
@@ -130,8 +129,9 @@ builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped(typeof(IReadRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserLookupService, UserLookupService>();
+builder.Services.AddScoped<EduPlatform.Application.Profiles.IUserProfileService, EduPlatform.Infrastructure.Services.UserProfileService>();
 builder.Services.AddScoped<ICurrentUserService, EduPlatform.Web.Infrastructure.CurrentUserService>();
-builder.Services.AddScoped<IWeeklyActivityService, WeeklyActivityService>();
+builder.Services.AddScoped<IWeeklyActivityService, EduPlatform.Persistence.Activity.WeeklyActivityService>(); // Ch.21: real impl (was a Ch.18 stub)
 builder.Services.AddScoped<EduPlatform.Persistence.Admin.CategoryStatsRefresher>();
 builder.Services.AddHostedService<EduPlatform.Web.Infrastructure.CategoryStatsHostedService>();
 

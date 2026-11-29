@@ -7,7 +7,14 @@
     var nextLesson    = Model.NextLesson;
 }
 
-<div class="row g-4">
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@* data-* attributes feed lesson-progress.js (study-time heartbeat). *@
+<div class="row g-4" id="lesson-player"
+     data-course-slug="@Model.Course.Slug" data-lesson-id="@currentLesson.Id">
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm">
             <div class="ratio ratio-16x9">
@@ -24,7 +31,12 @@
                     <form asp-action="MarkLessonCompleted" asp-controller="MyCourses"
                           asp-route-courseSlug="@Model.Course.Slug"
                           asp-route-lessonOrder="@currentLesson.Order"
+                          asp-route-isLast="@(nextLesson is null)"
                           method="post" class="d-inline">
+                        @if (Model.Course.Lessons.FirstOrDefault(l => l.Id == currentLesson.Id)?.IsCompleted == true)
+                        {
+                            <span class="badge bg-success-subtle text-success me-2">Completed</span>
+                        }
                         <button class="btn btn-success btn-sm">Mark complete</button>
                     </form>
                 </div>
@@ -74,10 +86,17 @@
                 Next lesson → @nextLesson.Title
             </a>
         }
-        else
+        else if (Model.Course.Lessons.All(l => l.IsCompleted))
         {
             <div class="alert alert-success mt-3">
                 <i class="bi bi-trophy-fill me-2"></i> You've completed this course!
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-light border mt-3 small">
+                This is the last lesson. Mark every lesson complete to finish the course
+                (@Model.Course.Lessons.Count(l => l.IsCompleted)/@Model.Course.LessonCount done).
             </div>
         }
     </div>

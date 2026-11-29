@@ -1,4 +1,68 @@
-@* EduPlatform.Web/Views/Shared/Components/ProfileSidebar/Default.cshtml — Ch.21 stub *@
+@* EduPlatform.Web/Views/Shared/Components/ProfileSidebar/Default.cshtml — Ch.21 §21.4 *@
+@model EduPlatform.Web.ViewComponents.ProfileSidebarVm
+
 <div class="profile-sidebar">
-    <p class="text-muted text-center small">Profile sidebar — implemented in Ch.21.</p>
+    @if (Model.UserCard is { } card)
+    {
+        <div class="sidebar-card mb-3">
+            <div class="d-flex align-items-center">
+                @if (card.AvatarUrl is not null)
+                {
+                    <img src="@card.AvatarUrl" alt="" class="rounded-circle me-3 avatar-img" width="48" height="48" />
+                }
+                else
+                {
+                    <div class="avatar-initials" aria-hidden="true">@card.Initials</div>
+                }
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold text-truncate">@card.FullName</div>
+                    <div class="text-muted small">@card.FriendsCount friends</div>
+                </div>
+                <a asp-controller="Account" asp-action="Profile" class="small text-decoration-none" title="Edit profile">Edit</a>
+            </div>
+        </div>
+    }
+
+    @if (Model.Activity is not null)
+    {
+        <partial name="~/Views/Shared/Components/ProfileSidebar/_ActivityChart.cshtml" model="Model.Activity" />
+    }
+
+    @if (Model.MyCourses.Count > 0)
+    {
+        <div class="sidebar-card mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">My courses</span>
+                <a asp-controller="MyCourses" asp-action="Index" class="small text-decoration-none">View all</a>
+            </div>
+            @foreach (var course in Model.MyCourses)
+            {
+                <a asp-controller="MyCourses" asp-action="Learn" asp-route-courseSlug="@course.Slug"
+                   class="sidebar-course text-decoration-none text-reset d-flex align-items-center py-2">
+                    <div class="sidebar-course-swatch me-2" style="background-color: @course.CategoryColorHex"></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="small fw-semibold text-truncate">@course.Title</div>
+                        <div class="text-muted small">
+                            ★ @course.AverageRating.ToString("0.0")
+                            · @course.CompletedLessons/@course.TotalLessons lessons
+                        </div>
+                        <div class="progress mt-1" style="height: 4px;" role="progressbar"
+                             aria-label="Course progress"
+                             aria-valuenow="@course.CompletedLessons" aria-valuemin="0" aria-valuemax="@course.TotalLessons">
+                            <div class="progress-bar bg-success"
+                                 style="width: @(course.TotalLessons == 0 ? 0 : course.CompletedLessons * 100 / course.TotalLessons)%"></div>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+    else if (Model.UserCard is not null)
+    {
+        @* §21.7 empty state: tell a new user what to do next *@
+        <div class="sidebar-card mb-3 text-center">
+            <p class="small text-muted mb-2">You haven't enrolled in any courses yet.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-success btn-sm">Browse courses</a>
+        </div>
+    }
 </div>
