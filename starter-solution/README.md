@@ -33,22 +33,14 @@ walked through in the chapter.
 ## Quick start
 
 ```bash
-# 1. Restore
 cd starter-solution
-dotnet restore
-
-# 2. Apply EF migrations (you'll need SQL Server LocalDB)
-cd src/EduPlatform.Web
-dotnet ef migrations add InitialCreate \
-    --project ../EduPlatform.Persistence --startup-project .
-dotnet ef database update \
-    --project ../EduPlatform.Persistence --startup-project .
-
-# 3. Run
-dotnet run
-
-# 4. Open https://localhost:5001
+docker compose up -d sqlserver        # SQL Server 2022 on localhost,1433
+dotnet run --project src/EduPlatform.Web --urls http://localhost:5000
 ```
+
+Open <http://localhost:5000>. In Development, startup applies the EF Core migration and seeds
+categories, courses, an instructor and an admin. See the root `README.md` for demo accounts and a
+manual test checklist. Run `dotnet test` for the unit tests.
 
 ## Project references at a glance
 

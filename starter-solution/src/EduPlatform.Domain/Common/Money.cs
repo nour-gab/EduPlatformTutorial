@@ -38,5 +38,7 @@ public readonly struct Money : IEquatable<Money>, IComparable<Money>
         Currency == other.Currency
             ? Amount.CompareTo(other.Amount)
             : throw new DomainException("Currency mismatch.");
+    public static bool operator ==(Money left, Money right) => left.Equals(right);
+    public static bool operator !=(Money left, Money right) => !left.Equals(right);
     public override string ToString() => $"{Amount:F2} {Currency}";
 }

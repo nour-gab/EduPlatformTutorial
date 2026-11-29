@@ -91,6 +91,16 @@ public class Course : BaseEntity
 		return lesson;
 	}
 
+	/// <summary>Edits an existing lesson's title, content and free-preview flag (Ch.19 §19.5).</summary>
+	public void UpdateLesson(Guid lessonId, string title, string contentMarkdown, bool isPreview)
+	{
+		var lesson = _lessons.SingleOrDefault(l => l.Id == lessonId)
+			?? throw new DomainException($"Lesson {lessonId} not found.");
+		lesson.Edit(title, contentMarkdown);
+		if (isPreview) lesson.MarkAsPreview(); else lesson.UnmarkPreview();
+		MarkUpdated();
+	}
+
 	public void RemoveLesson(Guid lessonId)
 	{
 		if (Status == CourseStatus.Published && _lessons.Count == 1)

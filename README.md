@@ -24,7 +24,8 @@ A full LMS with six modules:
 
 - .NET 8 SDK (`dotnet --version` ≥ `8.0.x`)
 - Visual Studio 2022 (17.8+) **or** VS Code + C# Dev Kit **or** Rider
-- SQL Server Express / LocalDB (`(localdb)\\MSSQLLocalDB`) — or Docker SQL Server
+- Docker Engine / Docker Desktop with port `1433` available (the starter defaults to SQL Server in Docker)
+- Alternatively, a SQL Server instance reachable by overriding `ConnectionStrings__DefaultConnection`
 - Git, internet access for NuGet restore
 - Comfort with C# (LINQ, async/await, generics) & SQL basics
 
@@ -67,15 +68,62 @@ EduPlatformTutorial/
 
 ## How to open the starter solution
 
+From the repository root, start the SQL Server container and run the web app:
+
 ```bash
 cd starter-solution
+docker compose up -d sqlserver
 dotnet restore
-# Apply EF migrations (creates DB on LocalDB)
-cd src/EduPlatform.Web
-dotnet ef database update --project ../EduPlatform.Persistence --startup-project .
-# Run the web app
-dotnet run
-# Open https://localhost:5001
+dotnet run --project src/EduPlatform.Web --urls http://localhost:5000
+```
+
+Open <http://localhost:5000>. In the Development environment, startup applies EF Core migrations and seeds categories, demo users, and courses automatically. The configured database is `EduPlatform_Dev` on `localhost,1433`.
+
+To apply migrations manually instead of relying on Development startup, install a matching EF CLI version and run from `starter-solution`:
+
+```bash
+dotnet tool install --global dotnet-ef --version 8.0.2
+dotnet ef database update --project src/EduPlatform.Persistence --startup-project src/EduPlatform.Web
+```
+
+If `dotnet-ef` is already installed at another version, update it to match EF Core 8 before running the command. The sample SQL Server password in the development settings and Compose file is for local tutorial use only; change it before exposing this setup beyond your machine.
+
+Stop the SQL Server container when finished with `docker compose down` (the named volume keeps its database files). To remove the database volume as well, use `docker compose down -v`.
+
+### Demo accounts (seeded in Development)
+
+| Role       | Email                        | Password         | What to try                                   |
+|------------|------------------------------|------------------|-----------------------------------------------|
+| Instructor | `instructor@eduplatform.dev` | `Instructor123!` | `/Instructor` — create / edit / publish courses |
+| Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — admin dashboard                     |
+| Student    | register at `/Account/Register` | (your choice, e.g. `Student123!`) | enroll, `/MyCourses`, `/learn/{slug}`, reviews |
+
+### Manual test checklist
+
+1. `/` — home page lists courses; click a category chip (the popular grid refreshes via HTMX, URL updates).
+2. `/course/{slug}` — course detail with lessons and reviews; `/course/does-not-exist` shows the 404 page.
+3. Register a student → **Enroll** on a course → it appears in `/MyCourses` → open `/learn/{slug}`.
+4. Log in as the instructor → `/Instructor` → **New course**: fill Basics, add 2–3 lessons, set a price, save.
+   Then **Publish** it from the list and open `/course/{slug}`. Open its Edit page in two tabs and save both:
+   the second save shows "modified by someone else" (Ch.19 optimistic concurrency).
+5. Log in as the admin → `/Admin`. A student visiting `/Instructor` or `/Admin` is redirected to Access Denied.
+6. `dotnet test` from `starter-solution/` runs the unit tests.
+
+### Resetting the development database
+
+The schema is a single baseline migration (`Persistence/Migrations/*_InitialCreate`), built from the
+`Persistence/Configurations/` classes described in Ch.05. If your local database was created from an older
+migration history, drop it and let Development startup recreate and reseed it:
+
+```bash
+docker exec eduplatform-sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa \
+  -P 'EduPlatform_dev_2026!' -Q "DROP DATABASE EduPlatform_Dev"
+```
+
+After changing an entity configuration, add a new migration rather than editing the baseline:
+
+```bash
+dotnet ef migrations add <Name> --project src/EduPlatform.Persistence --startup-project src/EduPlatform.Web
 ```
 
 ## Chapter map → Architectural layers

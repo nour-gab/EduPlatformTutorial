@@ -13,7 +13,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetRoles] (
@@ -30,7 +30,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetUsers] (
@@ -62,7 +62,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [Categories] (
@@ -83,7 +83,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [Enrollments] (
@@ -106,7 +106,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [Reviews] (
@@ -127,7 +127,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetRoleClaims] (
@@ -143,7 +143,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetUserClaims] (
@@ -159,7 +159,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetUserLogins] (
@@ -175,7 +175,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetUserRoles] (
@@ -190,7 +190,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [AspNetUserTokens] (
@@ -206,7 +206,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [Courses] (
@@ -234,7 +234,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [CourseProgress] (
@@ -256,7 +256,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE TABLE [Lessons] (
@@ -280,7 +280,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_AspNetRoleClaims_RoleId] ON [AspNetRoleClaims] ([RoleId]);
@@ -289,7 +289,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [RoleNameIndex] ON [AspNetRoles] ([NormalizedName]) WHERE [NormalizedName] IS NOT NULL');
@@ -298,7 +298,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_AspNetUserClaims_UserId] ON [AspNetUserClaims] ([UserId]);
@@ -307,7 +307,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_AspNetUserLogins_UserId] ON [AspNetUserLogins] ([UserId]);
@@ -316,7 +316,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_AspNetUserRoles_RoleId] ON [AspNetUserRoles] ([RoleId]);
@@ -325,7 +325,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [EmailIndex] ON [AspNetUsers] ([NormalizedEmail]);
@@ -334,7 +334,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_AspNetUsers_FullName] ON [AspNetUsers] ([FullName]);
@@ -343,7 +343,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UserNameIndex] ON [AspNetUsers] ([NormalizedUserName]) WHERE [NormalizedUserName] IS NOT NULL');
@@ -352,7 +352,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE UNIQUE INDEX [UQ_Categories_Slug] ON [Categories] ([Slug]);
@@ -361,7 +361,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE UNIQUE INDEX [UQ_CourseProgress_Enrollment_Lesson] ON [CourseProgress] ([EnrollmentId], [LessonId]);
@@ -370,7 +370,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_Courses_CategoryId_Status] ON [Courses] ([CategoryId], [Status]);
@@ -379,7 +379,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_Courses_InstructorId] ON [Courses] ([InstructorId]);
@@ -388,7 +388,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     EXEC(N'CREATE INDEX [IX_Courses_Popular] ON [Courses] ([EnrollmentCount]) WHERE [Status] = 1 AND [IsDeleted] = 0');
@@ -397,7 +397,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_Enrollments_CourseId_Status] ON [Enrollments] ([CourseId], [Status]);
@@ -406,7 +406,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_Enrollments_StudentId_Status] ON [Enrollments] ([StudentId], [Status]);
@@ -415,7 +415,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_Enrollments_Active_Course_Student] ON [Enrollments] ([CourseId], [StudentId]) WHERE [Status] IN (1, 2)');
@@ -424,7 +424,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE UNIQUE INDEX [UQ_Lessons_CourseId_Order] ON [Lessons] ([CourseId], [Order]);
@@ -433,7 +433,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE INDEX [IX_Reviews_CourseId_CreatedAt_Desc] ON [Reviews] ([CourseId], [CreatedAt] DESC);
@@ -442,7 +442,7 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     CREATE UNIQUE INDEX [UQ_Reviews_CourseId_StudentId] ON [Reviews] ([CourseId], [StudentId]);
@@ -451,11 +451,11 @@ GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261121121404_InitialCreate'
+    WHERE [MigrationId] = N'20261129143337_InitialCreate'
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261121121404_InitialCreate', N'8.0.2');
+    VALUES (N'20261129143337_InitialCreate', N'8.0.2');
 END;
 GO
 

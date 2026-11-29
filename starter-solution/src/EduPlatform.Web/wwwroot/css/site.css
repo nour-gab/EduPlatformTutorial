@@ -106,3 +106,6 @@ body {
   font-weight: 600;
   color: var(--text-primary);
 }
+
+/* Hide the (empty) MVC validation summary until it has errors */
+.validation-summary-valid { display: none; }

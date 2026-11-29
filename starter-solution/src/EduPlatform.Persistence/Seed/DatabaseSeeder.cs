@@ -12,11 +12,16 @@ public class DatabaseSeeder
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly RoleManager<ApplicationRole> _roles;
 
-    public DatabaseSeeder(ApplicationDbContext db, UserManager<ApplicationUser> users)
+    public DatabaseSeeder(
+        ApplicationDbContext db,
+        UserManager<ApplicationUser> users,
+        RoleManager<ApplicationRole> roles)
     {
         _db = db;
         _users = users;
+        _roles = roles;
     }
 
     public async Task SeedAsync(CancellationToken ct = default)
@@ -45,29 +50,68 @@ public class DatabaseSeeder
 
     private async Task SeedInstructorAsync(CancellationToken ct)
     {
-        if (await _db.Users.AnyAsync(ct)) return;
+        await EnsureRoleAsync("Instructor", "Course instructor", ct);
+        await EnsureRoleAsync("Admin", "Platform administrator", ct);
 
-        var instructor = new ApplicationUser
+        var instructor = await _users.FindByEmailAsync("instructor@eduplatform.dev");
+        if (instructor is null)
         {
-            UserName = "instructor@eduplatform.dev",
-            Email = "instructor@eduplatform.dev",
-            FullName = "Annette Black",
-            EmailConfirmed = true,
-            FriendsCount = 274,
-            ActivityMinutesThisWeek = 210,
-        };
-        await _users.CreateAsync(instructor, "Instructor123!");
-        await _users.AddToRoleAsync(instructor, "Instructor");
+            instructor = new ApplicationUser
+            {
+                UserName = "instructor@eduplatform.dev",
+                Email = "instructor@eduplatform.dev",
+                FullName = "Annette Black",
+                EmailConfirmed = true,
+                FriendsCount = 274,
+                ActivityMinutesThisWeek = 210,
+            };
+            var createInstructor = await _users.CreateAsync(instructor, "Instructor123!");
+            EnsureIdentitySuccess(createInstructor, "create instructor");
+        }
+        if (!await _users.IsInRoleAsync(instructor, "Instructor"))
+        {
+            var assignInstructorRole = await _users.AddToRoleAsync(instructor, "Instructor");
+            EnsureIdentitySuccess(assignInstructorRole, "assign Instructor role");
+        }
 
-        var admin = new ApplicationUser
+        var admin = await _users.FindByEmailAsync("admin@eduplatform.dev");
+        if (admin is null)
         {
-            UserName = "admin@eduplatform.dev",
-            Email = "admin@eduplatform.dev",
-            FullName = "Adam Admin",
-            EmailConfirmed = true,
-        };
-        await _users.CreateAsync(admin, "Admin123!");
-        await _users.AddToRoleAsync(admin, "Admin");
+            admin = new ApplicationUser
+            {
+                UserName = "admin@eduplatform.dev",
+                Email = "admin@eduplatform.dev",
+                FullName = "Adam Admin",
+                EmailConfirmed = true,
+            };
+            var createAdmin = await _users.CreateAsync(admin, "Admin123!");
+            EnsureIdentitySuccess(createAdmin, "create admin");
+        }
+        if (!await _users.IsInRoleAsync(admin, "Admin"))
+        {
+            var assignAdminRole = await _users.AddToRoleAsync(admin, "Admin");
+            EnsureIdentitySuccess(assignAdminRole, "assign Admin role");
+        }
+    }
+
+    private async Task EnsureRoleAsync(string roleName, string description, CancellationToken ct)
+    {
+        if (await _roles.RoleExistsAsync(roleName)) return;
+
+        var result = await _roles.CreateAsync(new ApplicationRole
+        {
+            Name = roleName,
+            Description = description,
+        });
+        EnsureIdentitySuccess(result, $"create {roleName} role");
+    }
+
+    private static void EnsureIdentitySuccess(IdentityResult result, string operation)
+    {
+        if (result.Succeeded) return;
+
+        var errors = string.Join("; ", result.Errors.Select(error => error.Description));
+        throw new InvalidOperationException($"Failed to {operation}: {errors}");
     }
 
     private async Task SeedCoursesAsync(CancellationToken ct)
@@ -93,6 +137,10 @@ public class DatabaseSeeder
                     price: new Money(f.Random.Decimal(19.99m, 199.99m), "USD"),
                     categoryId: categories[categorySlug].Id,
                     instructorId: instructor.Id);
+                course.AddLesson(
+                    f.Commerce.ProductName(),
+                    0,
+                    f.Lorem.Paragraph());
                 course.Publish();
                 return course;
             });

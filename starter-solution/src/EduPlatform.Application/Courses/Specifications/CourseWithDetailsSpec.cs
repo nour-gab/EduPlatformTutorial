@@ -12,7 +12,14 @@ public sealed class CourseWithDetailsSpec : Specification<Course>
 {
     public CourseWithDetailsSpec(string slug)
     {
-        Query.Where(c => c.Slug.Value == slug && c.Status == CourseStatus.Published);
+        // Compare the value object itself: EF translates it through the Slug value converter.
+        // (c.Slug.Value would not translate to SQL.) Malformed slugs match nothing.
+        if (!CourseSlug.TryCreate(slug, out var target))
+        {
+            Query.Where(c => false);
+            return;
+        }
+        Query.Where(c => c.Slug == target && c.Status == CourseStatus.Published);
         Query.Include(c => c.Lessons);
         Query.Include(c => c.Category);
         Query.AsSplitQuery();

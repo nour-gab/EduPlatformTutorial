@@ -19,6 +19,21 @@ public readonly struct CourseSlug : IEquatable<CourseSlug>
         Value = value;
     }
 
+    /// <summary>Non-throwing factory for untrusted input (e.g. URL segments).</summary>
+    public static bool TryCreate(string? value, out CourseSlug slug)
+    {
+        try
+        {
+            slug = new CourseSlug(value!);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            slug = default;
+            return false;
+        }
+    }
+
     public static CourseSlug FromTitle(string title) =>
         new(string.Join('-',
             title.ToLowerInvariant()

@@ -1,34 +1,37 @@
 using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
 using Ardalis.Result;
 using EduPlatform.Application.Courses.Commands.ArchiveCourse;
 using EduPlatform.Application.Courses.Commands.CreateCourse;
 using EduPlatform.Application.Courses.Commands.PublishCourse;
 using EduPlatform.Application.Courses.Commands.UpdateCourse;
+using EduPlatform.Application.Courses.Queries.GetCategories;
 using EduPlatform.Application.Courses.Queries.GetCourseForEdit;
 using EduPlatform.Application.Courses.Queries.GetInstructorCourses;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace EduPlatform.Web.Controllers;
 
 /// <summary>
-/// Instructor portal – Ch.19 full implementation.
-/// Requires the "InstructorOnly" policy (Instructor or Admin role).
-/// Per-course mutations are further guarded by ownership check on the DTO.
-/// As described in Ch.19 §19.2.
+/// Instructor portal (Ch.19 §19.2).
+/// Controller-level "InstructorOnly" policy; per-course actions add the resource-based
+/// "CourseOwner" policy (Edit GET) or an ownership check inside the command handler.
 /// </summary>
 [Authorize(Policy = "InstructorOnly")]
 public class InstructorController : Controller
 {
     private readonly IMediator _mediator;
+    private readonly IAuthorizationService _auth;
 
-    public InstructorController(IMediator mediator)
-        => _mediator = mediator;
+    public InstructorController(IMediator mediator, IAuthorizationService auth)
+    {
+        _mediator = mediator;
+        _auth = auth;
+    }
 
-    // ─── GET /Instructor ──────────────────────────────────────────────────────
-
+    // GET /Instructor — authorization by construction: the query only returns my courses (§19.7)
     public async Task<IActionResult> Index()
     {
         var result = await _mediator.Send(new GetInstructorCoursesQuery());
@@ -36,40 +39,28 @@ public class InstructorController : Controller
         return View(result.Value);
     }
 
-    // ─── GET /Instructor/Create ───────────────────────────────────────────────
-
     [HttpGet]
-    public IActionResult Create() => View("Wizard", new CreateCourseVm());
-
-    // ─── POST /Instructor/Create ──────────────────────────────────────────────
+    public async Task<IActionResult> Create() => await WizardView(new CreateCourseVm());
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateCourseVm vm)
     {
-        if (!ModelState.IsValid) return View("Wizard", vm);
+        if (!ModelState.IsValid) return await WizardView(vm);
 
-        var cmd = new CreateCourseCommand(
+        var result = await _mediator.Send(new CreateCourseCommand(
             vm.Slug, vm.Title, vm.Description,
-            vm.PriceAmount, vm.PriceCurrency, vm.CategoryId);
-
-        var result = await _mediator.Send(cmd);
-
-        if (result.Status == ResultStatus.Invalid)
-        {
-            ModelState.AddModelError(string.Empty, result.ValidationErrors.FirstOrDefault()?.ErrorMessage ?? "Validation failed.");
-            return View("Wizard", vm);
-        }
+            vm.PriceAmount, vm.PriceCurrency, vm.CategoryId,
+            ToLessonInputs(vm.Lessons)));
 
         if (!result.IsSuccess)
         {
-            ModelState.AddModelError(string.Empty, result.Errors.FirstOrDefault() ?? "An error occurred.");
-            return View("Wizard", vm);
+            ModelState.AddModelError(string.Empty, ErrorMessage(result));
+            return await WizardView(vm);
         }
 
+        TempData["Success"] = "Course created as a draft. Publish it from the list when it's ready.";
         return RedirectToAction(nameof(Edit), new { id = result.Value });
     }
-
-    // ─── GET /Instructor/Edit/{id} ────────────────────────────────────────────
 
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id)
@@ -78,86 +69,97 @@ public class InstructorController : Controller
         if (result.Status == ResultStatus.NotFound) return NotFound();
         if (!result.IsSuccess) return BadRequest();
 
-        // Resource-based ownership check (Ch.19 §19.6): instructor must own the course
-        var userIdStr = User.FindFirst("sub")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(userIdStr, out var userId)) return Forbid();
-        if (result.Value.InstructorId != userId && !User.IsInRole("Admin")) return Forbid();
+        // Resource-based authorization (Ch.10 / §19.2): only the owner (or Admin) may edit.
+        var authResult = await _auth.AuthorizeAsync(User, result.Value, "CourseOwner");
+        if (!authResult.Succeeded) return Forbid();
 
-        return View("Wizard", MapToEditVm(result.Value));
+        return await WizardView(MapToEditVm(result.Value));
     }
-
-    // ─── POST /Instructor/Edit ────────────────────────────────────────────────
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditCourseVm vm)
     {
-        if (!ModelState.IsValid) return View("Wizard", vm);
+        if (!ModelState.IsValid) return await WizardView(vm);
 
-        var cmd = new UpdateCourseCommand(
+        var result = await _mediator.Send(new UpdateCourseCommand(
             vm.Id, vm.RowVersion,
             vm.Slug, vm.Title, vm.Description,
-            vm.PriceAmount, vm.PriceCurrency, vm.CategoryId);
+            vm.PriceAmount, vm.PriceCurrency, vm.CategoryId,
+            ToLessonInputs(vm.Lessons)));
 
-        var result = await _mediator.Send(cmd);
-
+        if (result.Status == ResultStatus.Forbidden) return Forbid();
+        if (result.Status == ResultStatus.NotFound) return NotFound();
         if (result.Status == ResultStatus.Conflict)
         {
+            // §19.3: concurrency conflicts are user errors, not bugs.
             ModelState.AddModelError(string.Empty,
-                "This course was modified by another session. Please reload and try again.");
-            return View("Wizard", vm);
+                "This course was modified by someone else since you opened it. Reload the page and try again.");
+            return await WizardView(vm);
         }
-
-        if (result.Status == ResultStatus.Invalid)
-        {
-            ModelState.AddModelError(string.Empty, result.ValidationErrors.FirstOrDefault()?.ErrorMessage ?? "Validation failed.");
-            return View("Wizard", vm);
-        }
-
         if (!result.IsSuccess)
         {
-            ModelState.AddModelError(string.Empty, result.Errors.FirstOrDefault() ?? "An error occurred.");
-            return View("Wizard", vm);
+            ModelState.AddModelError(string.Empty, ErrorMessage(result));
+            return await WizardView(vm);
         }
 
         TempData["Success"] = "Course saved.";
         return RedirectToAction(nameof(Index));
     }
 
-    // ─── POST /Instructor/Publish/{id} ────────────────────────────────────────
-
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Publish(Guid id)
     {
         var result = await _mediator.Send(new PublishCourseCommand(id));
-        if (!result.IsSuccess)
-            TempData["Error"] = result.Errors.FirstOrDefault() ?? "Could not publish course.";
+        if (result.Status == ResultStatus.Forbidden) return Forbid();
+        if (result.IsSuccess) TempData["Success"] = "Course published.";
+        else TempData["Error"] = ErrorMessage(result, "Could not publish course.");
         return RedirectToAction(nameof(Index));
     }
-
-    // ─── POST /Instructor/Archive/{id} ────────────────────────────────────────
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Archive(Guid id)
     {
         var result = await _mediator.Send(new ArchiveCourseCommand(id));
-        if (!result.IsSuccess)
-            TempData["Error"] = result.Errors.FirstOrDefault() ?? "Could not archive course.";
+        if (result.Status == ResultStatus.Forbidden) return Forbid();
+        if (result.IsSuccess) TempData["Success"] = "Course archived.";
+        else TempData["Error"] = ErrorMessage(result, "Could not archive course.");
         return RedirectToAction(nameof(Index));
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
+    private async Task<IActionResult> WizardView(CreateCourseVm vm)
+    {
+        var categories = await _mediator.Send(new GetCategoriesQuery());
+        ViewBag.Categories = new SelectList(
+            categories.IsSuccess ? categories.Value : Array.Empty<CategoryDto>(),
+            nameof(CategoryDto.Id), nameof(CategoryDto.Name), vm.CategoryId);
+        return View("Wizard", vm);
+    }
+
+    private static string ErrorMessage(Ardalis.Result.IResult result, string fallback = "An error occurred.") =>
+        result.ValidationErrors.FirstOrDefault()?.ErrorMessage
+        ?? result.Errors.FirstOrDefault()
+        ?? fallback;
+
+    /// <summary>Row position = lesson order. Completely blank rows are ignored.</summary>
+    private static List<LessonInput> ToLessonInputs(IEnumerable<LessonRowVm> rows) =>
+        rows.Where(r => !string.IsNullOrWhiteSpace(r.Title) || !string.IsNullOrWhiteSpace(r.ContentMarkdown))
+            .Select(r => new LessonInput(r.Id, r.Title ?? string.Empty, r.ContentMarkdown ?? string.Empty, r.IsPreview))
+            .ToList();
+
     private static EditCourseVm MapToEditVm(CourseForEditDto dto) => new()
     {
-        Id           = dto.Id,
-        RowVersion   = dto.RowVersion,
-        Slug         = dto.Slug,
-        Title        = dto.Title,
-        Description  = dto.Description,
-        PriceAmount  = dto.PriceAmount,
+        Id            = dto.Id,
+        RowVersion    = dto.RowVersion,
+        Slug          = dto.Slug,
+        Title         = dto.Title,
+        Description   = dto.Description,
+        PriceAmount   = dto.PriceAmount,
         PriceCurrency = dto.PriceCurrency,
-        CategoryId   = dto.CategoryId,
-        Lessons      = dto.Lessons.Select(l => new LessonRowVm
+        CategoryId    = dto.CategoryId,
+        Status        = dto.Status.ToString(),
+        Lessons       = dto.Lessons.Select(l => new LessonRowVm
         {
             Id              = l.Id,
             Title           = l.Title,
@@ -172,26 +174,42 @@ public class InstructorController : Controller
 
 public class CreateCourseVm
 {
-    [Required] public string Title         { get; set; } = string.Empty;
-    [Required] public string Slug          { get; set; } = string.Empty;
-    public string Description              { get; set; } = string.Empty;
-    public decimal PriceAmount             { get; set; }
-    public string PriceCurrency            { get; set; } = "USD";
-    public Guid   CategoryId               { get; set; }
+    [Required, StringLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(80, MinimumLength = 3)]
+    [RegularExpression("^[a-z0-9-]+$", ErrorMessage = "Slug may contain only lowercase letters, digits and hyphens.")]
+    public string Slug { get; set; } = string.Empty;
+
+    [Required, StringLength(5000)]
+    public string Description { get; set; } = string.Empty;
+
+    [Display(Name = "Price"), Range(0, 100000)]
+    public decimal PriceAmount { get; set; }
+
+    [Display(Name = "Currency"), Required]
+    public string PriceCurrency { get; set; } = "USD";
+
+    [Display(Name = "Category"), Required(ErrorMessage = "Choose a category.")]
+    public Guid CategoryId { get; set; }
+
+    public List<LessonRowVm> Lessons { get; set; } = new();
 }
 
 public class EditCourseVm : CreateCourseVm
 {
-    public Guid   Id         { get; set; }
+    public Guid Id { get; set; }
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
-    public List<LessonRowVm> Lessons { get; set; } = new();
+    public string Status { get; set; } = string.Empty;
 }
 
 public class LessonRowVm
 {
-    public Guid   Id              { get; set; }
-    public string Title           { get; set; } = string.Empty;
-    public int    Order           { get; set; }
+    public Guid? Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public int Order { get; set; }
     public string ContentMarkdown { get; set; } = string.Empty;
-    public bool   IsPreview       { get; set; }
+
+    [Display(Name = "Free preview")]
+    public bool IsPreview { get; set; }
 }

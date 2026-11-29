@@ -1,3 +1,5 @@
+using Ardalis.Result;
+using EduPlatform.Application.Common.Exceptions;
 using EduPlatform.Application.Common.Interfaces;
 using MediatR;
 
@@ -25,6 +27,12 @@ public class TransactionBehavior<TRequest, TResponse>
             await _uow.SaveChangesAsync(ct);
             await _uow.CommitAsync(ct);
             return response;
+        }
+        catch (ConcurrencyConflictException) when (typeof(TResponse) == typeof(Result))
+        {
+            // Two users saved the same row: a user error, not a bug (Ch.19 §19.3).
+            await _uow.RollbackAsync(ct);
+            return (TResponse)(object)Result.Conflict();
         }
         catch
         {

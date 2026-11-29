@@ -66,6 +66,29 @@ public class CourseTests
         domainEvent.LessonId.Should().Be(lesson.Id);
     }
 
+    [Fact]
+    public void UpdateLesson_ShouldChangeTitleContentAndPreviewFlag()
+    {
+        var course = CreateCourse();
+        var lesson = course.AddLesson("Draft title", 0, "old");
+
+        course.UpdateLesson(lesson.Id, "Final title", "new content", isPreview: true);
+
+        lesson.Title.Should().Be("Final title");
+        lesson.ContentMarkdown.Should().Be("new content");
+        lesson.IsPreview.Should().BeTrue();
+    }
+
+    [Fact]
+    public void UpdateLesson_ShouldRejectUnknownLesson()
+    {
+        var course = CreateCourse();
+
+        var act = () => course.UpdateLesson(Guid.NewGuid(), "Title", "content", false);
+
+        act.Should().Throw<DomainException>();
+    }
+
     private static Course CreateCourse() => Course.Create(
         new CourseSlug("clean-architecture"),
         "Clean Architecture",

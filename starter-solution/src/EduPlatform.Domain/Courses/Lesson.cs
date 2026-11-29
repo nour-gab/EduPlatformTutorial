@@ -28,6 +28,14 @@ public class Lesson : BaseEntity
         Order = order;
     }
 
+    internal void Edit(string title, string contentMarkdown)
+    {
+        Guard.Against.NullOrWhiteSpace(title);
+        Title = title;
+        ContentMarkdown = contentMarkdown ?? string.Empty;
+        MarkUpdated();
+    }
+
     public void MarkAsPreview() { IsPreview = true; MarkUpdated(); }
     public void UnmarkPreview() { IsPreview = false; MarkUpdated(); }
 }

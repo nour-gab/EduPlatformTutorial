@@ -8,15 +8,16 @@ namespace EduPlatform.Web.Controllers
     // See Ch.15 §15.7.
     public class ErrorController : Controller
     {
-        [HttpGet("/Home/Error")]
-        public IActionResult Index() => View("Shared/Error");
+        // [Route] (not [HttpGet]): re-executed requests keep their original verb, e.g. a failed POST.
+        [Route("/Home/Error")]
+        public IActionResult Index() => View("Error");
 
-        [HttpGet("/error/{code}")]
+        [Route("/error/{code}")]
         public IActionResult Status(int code) => code switch
         {
-            404 => View("Shared/404"),
-            403 => View("Shared/403"),
-            _ => View("Shared/Error"),
+            404 => View("404"),
+            403 => View("403"),
+            _ => View("Error"),
         };
     }
 }

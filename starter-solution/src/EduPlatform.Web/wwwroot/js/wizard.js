@@ -1,130 +1,95 @@
 /**
- * wizard.js — Instructor Course Wizard
- * Bootstrap pill tab navigation + dynamic lesson row management.
- * As described in Ch.19 §19.4.
+ * wizard.js — Instructor course wizard (Ch.19 §19.4–19.5).
+ * - Next/Back buttons move between Bootstrap pill tabs.
+ * - Slug auto-fills from the title until the user edits it.
+ * - Lesson rows are cloned from a server-rendered <template> (same markup as the
+ *   LessonRow editor template) and renumbered so names stay Lessons[0..n-1].
+ * - The Review tab shows a live summary.
  */
 (function () {
     'use strict';
 
-    // ── Tab navigation ────────────────────────────────────────────────────────
+    var form = document.getElementById('wizard-form');
+    if (!form) return;
 
-    var tabIds = ['#tab-basics', '#tab-lessons', '#tab-pricing', '#tab-review'];
+    // ── Tabs ──────────────────────────────────────────────────────────────────
+    var tabButtons = Array.prototype.slice.call(document.querySelectorAll('#wizard-tabs .nav-link'));
 
-    function getActiveTabIndex() {
-        var active = document.querySelector('#wizard-tabs .nav-link.active');
-        if (!active) return 0;
-        var target = active.getAttribute('data-bs-target');
-        return tabIds.indexOf(target);
+    function activeIndex() {
+        return tabButtons.findIndex(function (b) { return b.classList.contains('active'); });
     }
 
-    function goToTab(index) {
-        if (index < 0 || index >= tabIds.length) return;
-        var tab = document.querySelector(
-            '#wizard-tabs [data-bs-target="' + tabIds[index] + '"]'
-        );
-        if (tab) {
-            var bsTab = new bootstrap.Tab(tab);
-            bsTab.show();
-        }
+    function goTo(index) {
+        if (index < 0 || index >= tabButtons.length) return;
+        bootstrap.Tab.getOrCreateInstance(tabButtons[index]).show();
     }
 
-    document.addEventListener('click', function (e) {
-        if (e.target.classList.contains('wizard-next')) {
-            goToTab(getActiveTabIndex() + 1);
-        }
-        if (e.target.classList.contains('wizard-prev')) {
-            goToTab(getActiveTabIndex() - 1);
-        }
+    form.addEventListener('click', function (e) {
+        if (e.target.closest('[data-wizard-next]')) goTo(activeIndex() + 1);
+        if (e.target.closest('[data-wizard-prev]')) goTo(activeIndex() - 1);
     });
 
-    // ── Auto-generate slug from title ─────────────────────────────────────────
+    // ── Slug from title ───────────────────────────────────────────────────────
+    var title = form.querySelector('[name="Title"]');
+    var slug = document.getElementById('slug-input');
+    var slugTouched = slug && slug.value.length > 0;
 
-    var titleInput = document.querySelector('[name="Title"]');
-    var slugInput  = document.getElementById('slug-input');
-
-    if (titleInput && slugInput && !slugInput.value) {
-        titleInput.addEventListener('input', function () {
-            slugInput.value = titleInput.value
-                .toLowerCase()
-                .trim()
+    if (title && slug) {
+        slug.addEventListener('input', function () { slugTouched = true; });
+        title.addEventListener('input', function () {
+            if (slugTouched) return;
+            slug.value = title.value.toLowerCase().trim()
                 .replace(/[^a-z0-9]+/g, '-')
                 .replace(/^-+|-+$/g, '');
         });
     }
 
     // ── Lesson rows ───────────────────────────────────────────────────────────
-
     var container = document.getElementById('lessons-container');
-    var addBtn    = document.getElementById('add-lesson-btn');
+    var template = document.getElementById('lesson-row-template');
 
-    function getLessonCount() {
-        return container ? container.querySelectorAll('.lesson-row').length : 0;
-    }
-
-    function addLessonRow() {
-        if (!container) return;
-        var idx = getLessonCount();
-        var pfx = 'Lessons[' + idx + ']';
-        var newId = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString();
-
-        var html = '<div class="lesson-row border rounded p-3 mb-2">' +
-            '<input type="hidden" name="' + pfx + '.Id" value="' + newId + '" />' +
-            '<div class="row g-2 align-items-center">' +
-            '  <div class="col-auto">' +
-            '    <label class="form-label small mb-0">Order</label>' +
-            '    <input type="number" name="' + pfx + '.Order" class="form-control form-control-sm lesson-order"' +
-            '           value="' + idx + '" style="width:70px;" />' +
-            '  </div>' +
-            '  <div class="col">' +
-            '    <label class="form-label small mb-0">Title</label>' +
-            '    <input type="text" name="' + pfx + '.Title" class="form-control form-control-sm"' +
-            '           placeholder="Lesson title" required />' +
-            '  </div>' +
-            '  <div class="col-auto d-flex align-items-end">' +
-            '    <div class="form-check">' +
-            '      <input type="checkbox" name="' + pfx + '.IsPreview" class="form-check-input" value="true" />' +
-            '      <input type="hidden" name="' + pfx + '.IsPreview" value="false" />' +
-            '      <label class="form-check-label small">Free preview</label>' +
-            '    </div>' +
-            '  </div>' +
-            '  <div class="col-auto">' +
-            '    <button type="button" class="btn btn-sm btn-outline-danger remove-lesson-btn">✕</button>' +
-            '  </div>' +
-            '</div>' +
-            '<div class="mt-2">' +
-            '  <label class="form-label small mb-0">Content (Markdown)</label>' +
-            '  <textarea name="' + pfx + '.ContentMarkdown" class="form-control form-control-sm"' +
-            '            rows="3" placeholder="Lesson content in Markdown..."></textarea>' +
-            '</div>' +
-            '</div>';
-
-        container.insertAdjacentHTML('beforeend', html);
-        reindexLessons();
-    }
-
-    function reindexLessons() {
-        if (!container) return;
-        var rows = container.querySelectorAll('.lesson-row');
-        rows.forEach(function (row, i) {
+    function renumber() {
+        container.querySelectorAll('.lesson-row').forEach(function (row, i) {
             row.querySelectorAll('[name]').forEach(function (el) {
-                el.name = el.name.replace(/Lessons\[\d+\]/, 'Lessons[' + i + ']');
+                el.name = el.name.replace(/^Lessons\[[^\]]*\]/, 'Lessons[' + i + ']');
             });
+            var badge = row.querySelector('.lesson-number');
+            if (badge) badge.textContent = '#' + (i + 1);
         });
     }
 
-    if (addBtn) {
-        addBtn.addEventListener('click', addLessonRow);
+    document.getElementById('add-lesson-btn').addEventListener('click', function () {
+        container.appendChild(template.content.cloneNode(true));
+        renumber();
+        var rows = container.querySelectorAll('.lesson-row');
+        rows[rows.length - 1].querySelector('input[type="text"]').focus();
+    });
+
+    container.addEventListener('click', function (e) {
+        var btn = e.target.closest('.remove-lesson-btn');
+        if (!btn) return;
+        btn.closest('.lesson-row').remove();
+        renumber();
+    });
+
+    // ── Review summary ────────────────────────────────────────────────────────
+    function fieldText(name) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (!el) return '';
+        if (el.tagName === 'SELECT') return el.selectedIndex >= 0 && el.value ? el.options[el.selectedIndex].text : '—';
+        return el.value || '—';
     }
 
-    if (container) {
-        container.addEventListener('click', function (e) {
-            if (e.target.classList.contains('remove-lesson-btn')) {
-                var row = e.target.closest('.lesson-row');
-                if (row) {
-                    row.remove();
-                    reindexLessons();
-                }
-            }
+    var reviewTab = tabButtons[tabButtons.length - 1];
+    reviewTab.addEventListener('shown.bs.tab', function () {
+        ['Title', 'Slug', 'CategoryId', 'PriceAmount', 'PriceCurrency'].forEach(function (name) {
+            var dd = form.querySelector('[data-summary="' + name + '"]');
+            if (dd) dd.textContent = fieldText(name);
         });
-    }
+        var titled = Array.prototype.filter.call(
+            container.querySelectorAll('.lesson-row input[type="text"]'),
+            function (i) { return i.value.trim().length > 0; }).length;
+        form.querySelector('[data-summary="LessonCount"]').textContent =
+            titled + (titled === 0 ? ' (add at least one before publishing)' : '');
+    });
 })();

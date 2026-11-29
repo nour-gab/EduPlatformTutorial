@@ -12,6 +12,13 @@ public sealed class CourseBySlugSpec : Specification<Course>
 {
     public CourseBySlugSpec(string slug)
     {
-        Query.Where(c => c.Slug.Value == slug);
+        // Compare the value object itself: EF translates it through the Slug value converter.
+        // (c.Slug.Value would not translate to SQL.) Malformed slugs match nothing.
+        if (!CourseSlug.TryCreate(slug, out var target))
+        {
+            Query.Where(c => false);
+            return;
+        }
+        Query.Where(c => c.Slug == target);
     }
 }

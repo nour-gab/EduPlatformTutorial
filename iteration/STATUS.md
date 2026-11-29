@@ -8,8 +8,8 @@
 
 ## Current position
 
-- **Current chapter**: 16
-- **Current step**: 16.0
+- **Current chapter**: 20
+- **Current step**: 20.0
 - **Last commit SHA**: first commit for the architecture
 - **Last updated**: 2026/11/23
 
@@ -33,9 +33,9 @@
 | 14 | Category Chips & Filtering | completed | 7/7 | GetPopularCoursesQuery(CategorySlug), PopularCourseCardsByCategorySpec, PopularGrid partial action, _PopularGrid.cshtml, HTMX chips, hx-push-url, site.js popstate |
 | 15 | Course Detail Page | completed | 7/7 | CourseController.Details+Enroll stubs, Course/Details.cshtml, _ReviewCard partial, ReviewController stub, MyCoursesController Learn+Lesson stubs, UseStatusCodePagesWithReExecute |
 | 16 | Reviews & Ratings System | completed | 8/8 | ReviewPolicy, AddReviewCommand+Validator+Handler, ReviewAddedEventHandler, IDomainEvent:INotification, ICurrentUserService, ReviewSpecs, UpdateReviewCommand, DeleteReviewCommand, _ReviewForm.cshtml |
-| 17 | Enrollment Workflow | not_started | 0/? | recommend `/ponytail-plan` — state machine is tricky |
-| 18 | My Courses & Progress Tracking | not_started | 0/? | uses `charts` skill for the activity bar chart |
-| 19 | Instructor Portal | not_started | 0/? | |
+| 17 | Enrollment Workflow | completed | 7/7 | recommend `/ponytail-plan` — state machine is tricky |
+| 18 | My Courses & Progress Tracking | completed | 9/9 | uses `charts` skill for the activity bar chart |
+| 19 | Instructor Portal | completed | 10/10 | |
 | 20 | Admin Dashboard | not_started | 0/? | uses `charts` + optionally `xlsx` |
 | 21 | Profile Sidebar Component | not_started | 0/? | |
 | 22 | Design Patterns Catalog | not_started | 0/? | uses `pdf` skill for printable cheat sheet |

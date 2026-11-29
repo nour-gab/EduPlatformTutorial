@@ -20,5 +20,8 @@ public readonly struct RatingScore : IEquatable<RatingScore>, IComparable<Rating
     public bool Equals(RatingScore other) => Value == other.Value;
     public override bool Equals(object? obj) => obj is RatingScore r && Equals(r);
     public override int GetHashCode() => Value.GetHashCode();
+    // Operators let EF Core build null-checks over value-converted RatingScore? projections.
+    public static bool operator ==(RatingScore left, RatingScore right) => left.Equals(right);
+    public static bool operator !=(RatingScore left, RatingScore right) => !left.Equals(right);
     public override string ToString() => Value.ToString("F1", CultureInfo.InvariantCulture);
 }

@@ -23,6 +23,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        // BaseEntity assigns Id = Guid.NewGuid() in the constructor, so keys are never
+        // store-generated. Telling EF this makes children added to a tracked aggregate
+        // (e.g. a new Lesson on an existing Course) INSERTs instead of failed UPDATEs.
+        foreach (var entityType in builder.Model.GetEntityTypes()
+                     .Where(t => typeof(BaseEntity).IsAssignableFrom(t.ClrType)))
+        {
+            builder.Entity(entityType.ClrType).Property(nameof(BaseEntity.Id)).ValueGeneratedNever();
+        }
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)

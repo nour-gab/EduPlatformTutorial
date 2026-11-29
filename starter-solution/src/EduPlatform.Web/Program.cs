@@ -164,7 +164,8 @@ if (app.Environment.IsDevelopment())
     // Wire DatabaseSeeder into Development startup after migration application.
     var seeder = new DatabaseSeeder(
         db,
-        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>());
+        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+        scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>());
     await seeder.SeedAsync();
 }
 

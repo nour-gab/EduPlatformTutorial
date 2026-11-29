@@ -1,3 +1,4 @@
+using EduPlatform.Application.Common.Exceptions;
 using EduPlatform.Application.Common.Interfaces;
 using EduPlatform.Domain.Common;
 using EduPlatform.Persistence.Context;
@@ -43,7 +44,17 @@ public class UnitOfWork : IUnitOfWork
             .OrderBy(e => e.OccurredOnUtc)
             .ToList();
 
-        var result = await _db.SaveChangesAsync(ct);
+        int result;
+        try
+        {
+            result = await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            // Translate so Application can handle it without referencing EF Core (Ch.19 §19.3).
+            throw new ConcurrencyConflictException(
+                "The record was modified by another user since it was loaded.", ex);
+        }
 
         // Dispatch events after DB write but before transaction commit.
         // See Ch.07 §7.3 — acceptable trade-off for LMS; financial systems
