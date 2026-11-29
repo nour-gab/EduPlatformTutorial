@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/profile-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/play.css" asp-append-version="true" />
 </head>
 <body>
     <header class="navbar navbar-edu navbar-expand-md sticky-top">
@@ -25,10 +26,20 @@
                         <a asp-controller="Home" asp-action="Index"
                            class="nav-link link-dark">Browse</a>
                     </li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <a asp-controller="Play" asp-action="Index" class="nav-link link-dark">Play</a>
+                        </li>
+                    }
                     @* Ch.21 §21.6: AuthorizeTagHelper removes these <li>s server-side for other users. *@
                     <li class="nav-item" asp-roles="Instructor">
                         <a asp-controller="Instructor" asp-action="Index"
                            class="nav-link link-dark">Instructor</a>
+                    </li>
+                    <li class="nav-item" asp-roles="Instructor,Admin">
+                        <a asp-controller="AuthorPuzzles" asp-action="Index"
+                           class="nav-link link-dark">Puzzles</a>
                     </li>
                     <li class="nav-item" asp-roles="Admin">
                         <a asp-controller="Admin" asp-action="Index"
@@ -38,6 +49,9 @@
                 <ul class="navbar-nav">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
+                        <li class="nav-item d-flex align-items-center me-2">
+                            @await Component.InvokeAsync("PlayPoints")
+                        </li>
                         <li class="nav-item">
                             <a asp-controller="MyCourses" asp-action="Index"
                                class="nav-link link-dark">My courses</a>

@@ -2,6 +2,7 @@ using EduPlatform.Domain.Admin;
 using EduPlatform.Domain.Common;
 using EduPlatform.Domain.Courses;
 using EduPlatform.Domain.Enrollment;
+using EduPlatform.Domain.Play;
 using EduPlatform.Domain.Reviews;
 using EduPlatform.Infrastructure.Identity;
 using EduPlatform.Persistence.ReadModels;
@@ -20,6 +21,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<CourseProgress> CourseProgress => Set<CourseProgress>();
     public DbSet<AdminActionLog> AdminActionLogs => Set<AdminActionLog>();
     public DbSet<CategoryStat> CategoryStats => Set<CategoryStat>();
+    public DbSet<Puzzle> Puzzles => Set<Puzzle>();
+    public DbSet<PuzzleAttempt> PuzzleAttempts => Set<PuzzleAttempt>();
 
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 

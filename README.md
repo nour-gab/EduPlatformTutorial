@@ -94,8 +94,8 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 
 | Role       | Email                        | Password         | What to try                                   |
 |------------|------------------------------|------------------|-----------------------------------------------|
-| Instructor | `instructor@eduplatform.dev` | `Instructor123!` | `/Instructor` — create / edit / publish courses |
-| Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — KPIs, charts, approve pending courses |
+| Instructor | `instructor@eduplatform.dev` | `Instructor123!` | `/Instructor` — create / edit / publish courses; `/AuthorPuzzles` — drills |
+| Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — KPIs, charts, approve pending courses; `/AuthorPuzzles` — global drills |
 | Student    | `student1@eduplatform.dev` … `student8@eduplatform.dev` | `Student123!` | seeded with enrollments; or register your own at `/Account/Register` |
 
 ### Manual test checklist
@@ -114,12 +114,20 @@ Stop the SQL Server container when finished with `docker compose down` (the name
    Reject; each action adds an `AdminActionLogs` row shown under *Recent admin actions*. The approved course is
    now public at `/course/{slug}`.
 6. A student visiting `/Instructor` or `/Admin` is redirected to Access Denied. **Sign out** from the navbar.
-7. `dotnet test` from `starter-solution/` runs the unit tests.
+7. **DecodeHall: Guess the Output** (`tasks/dh-01.tasks.md`). As `student1`, open **Play** (`/play`): 6 global
+   practice drills plus 2 on a course you're enrolled in. Pick a drill, **wager 1–3 chips** (the answer box
+   unlocks), type the output and **Lock it in**. The page reveals the real output and the points (+10/+25/+50
+   when right, −2/−10/−30 when wrong). The ⭐ badge in the navbar updates; it never shows below 0, even though
+   the ledger can. Each drill takes one try. A freshly registered student only sees the global drills.
+   As the instructor, open **Puzzles** (`/AuthorPuzzles`) → **New drill** on one of your courses → **Preview** →
+   **Publish**. After publishing, the code and answer are locked (the wording stays editable), and the list
+   shows attempts and the success rate. The admin can also create drills in the global *Practice pool*.
+8. `dotnet test` from `starter-solution/` runs the unit tests.
 
 ### Resetting the development database
 
 The schema is the baseline migration (`Persistence/Migrations/*_InitialCreate`, built from the
-`Persistence/Configurations/` classes described in Ch.05) plus `*_AdminDashboard` (Ch.20: `AdminActionLogs`, `CategoryStats`) and `*_WeeklyActivity` (Ch.21 sidebar chart).
+`Persistence/Configurations/` classes described in Ch.05) plus `*_AdminDashboard` (Ch.20: `AdminActionLogs`, `CategoryStats`), `*_WeeklyActivity` (Ch.21 sidebar chart) and `*_PlayPuzzles` (DecodeHall DH-1: `Puzzles`, `PuzzleAttempts`).
 `starter-solution/migrations/InitialCreate.sql` is an idempotent script of all migrations. If your local database was created from an older
 migration history, drop it and let Development startup recreate and reseed it:
 

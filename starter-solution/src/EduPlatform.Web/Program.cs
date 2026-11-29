@@ -49,6 +49,12 @@ builder.Services.AddMediatR(cfg =>
 
 // 5. AutoMapper + FluentValidation
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(Marker).Assembly));
+// DecodeHall DH-1.2 (pulled forward from Ch.23): without this, ValidationBehavior never found a validator.
+foreach (var (service, implementation) in ValidatorRegistration.Scan(typeof(Marker).Assembly))
+    builder.Services.AddScoped(service, implementation);
+
+// DecodeHall (Play): the chip payout table is a Strategy (roadmap §4).
+builder.Services.AddSingleton<EduPlatform.Domain.Play.IPayoutTable, EduPlatform.Domain.Play.DefaultPayoutTable>();
 
 // 7. Identity (Infrastructure layer)
 builder.Services

@@ -1,0 +1,6 @@
+@model int
+<a asp-controller="Play" asp-action="Index" class="play-points" title="Your DecodeHall points">
+    <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
+    <span data-testid="play-points">@Model</span>
+    <span class="visually-hidden">points</span>
+</a>

@@ -1,0 +1,154 @@
+@model PuzzleFormVm
+@using EduPlatform.Domain.Play
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "New drill" : $"Edit drill — {Model.Title}";
+    var isAdmin = User.IsInRole("Admin");
+    var locked = Model.IsLocked;
+}
+
+<nav class="small mb-3"><a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> My drills</a></nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+    <div>
+        <h1 class="h4 mb-0">@(isNew ? "New Guess-the-Output drill" : Model.Title)</h1>
+        @if (!isNew)
+        {
+            <div class="small text-secondary">
+                @Model.Status · @Model.Attempts attempt@(Model.Attempts == 1 ? "" : "s") · @(Model.CourseTitle ?? "Practice pool (global)")
+            </div>
+        }
+    </div>
+    @if (!isNew)
+    {
+        <div class="d-flex gap-2">
+            <a asp-controller="Play" asp-action="Puzzle" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Preview</a>
+            @if (Model.Status == PuzzleStatus.Draft)
+            {
+                <form asp-action="Publish" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-success btn-sm">Publish</button>
+                </form>
+            }
+            @if (Model.Status != PuzzleStatus.Archived)
+            {
+                <form asp-action="Archive" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Archive</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+@if (locked)
+{
+    <div class="alert alert-info small">
+        <i class="bi bi-lock"></i> Published: the code, answer type, expected output and choices are locked so students' past results stay valid.
+        You can still fix the wording.
+    </div>
+}
+
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="bg-white rounded-3 shadow-sm p-4">
+    <div asp-validation-summary="All" class="alert alert-danger small" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="Status" />
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="Slicing the evens" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CourseId" class="form-label"></label>
+            @if (isNew)
+            {
+                <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+                    @if (isAdmin) { <option value="">Practice pool (global)</option> }
+                    else { <option value="">— choose one of your courses —</option> }
+                </select>
+            }
+            else
+            {
+                <input class="form-control" value="@(Model.CourseTitle ?? "Practice pool (global)")" disabled />
+                <input type="hidden" asp-for="CourseId" />
+            }
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Topic" class="form-label"></label>
+            <input asp-for="Topic" class="form-control" placeholder="slicing" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Language" class="form-label"></label>
+            <input asp-for="Language" class="form-control" list="languages" readonly="@locked" />
+            <datalist id="languages"><option value="python" /><option value="javascript" /><option value="csharp" /><option value="sql" /></datalist>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Difficulty" class="form-label">Difficulty (1–5)</label>
+            <input asp-for="Difficulty" type="number" min="1" max="5" class="form-control" />
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Prompt" class="form-label"></label>
+            <input asp-for="Prompt" class="form-control" placeholder="What does this print?" />
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Code" class="form-label"></label>
+            <textarea asp-for="Code" class="form-control font-monospace" rows="8" spellcheck="false" readonly="@locked"></textarea>
+            <div class="form-text">Shown exactly as typed. Nothing is executed — you author the expected output below.</div>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="AnswerMode" class="form-label"></label>
+            @if (locked)
+            {
+                <input class="form-control" value="@(Model.AnswerMode == AnswerMode.Choice ? "Multiple choice" : "Type the output")" disabled />
+                <input type="hidden" asp-for="AnswerMode" />
+            }
+            else
+            {
+                <select asp-for="AnswerMode" class="form-select" id="answer-mode">
+                    <option value="@AnswerMode.ExactText">Type the output</option>
+                    <option value="@AnswerMode.Choice">Multiple choice</option>
+                </select>
+            }
+        </div>
+        <div class="col-md-8">
+            <label asp-for="ExpectedAnswer" class="form-label"></label>
+            <textarea asp-for="ExpectedAnswer" class="form-control font-monospace" rows="2" spellcheck="false" readonly="@locked"></textarea>
+        </div>
+
+        <div class="col-12" id="choices-group" hidden="@(locked && Model.AnswerMode != AnswerMode.Choice)">
+            <label asp-for="ChoicesText" class="form-label"></label>
+            <textarea asp-for="ChoicesText" class="form-control font-monospace" rows="6" spellcheck="false" readonly="@locked"
+                      placeholder="[4, 6]&#10;---&#10;[2, 4, 6]&#10;---&#10;[6]"></textarea>
+            <div class="form-text">Multiple choice only: 2–6 choices separated by a line containing <code>---</code>. The expected output must be one of them.</div>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Explanation" class="form-label"></label>
+            <textarea asp-for="Explanation" class="form-control" rows="3" placeholder="The filter keeps [2, 4, 6]; [1:] drops the first element."></textarea>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">@(isNew ? "Save draft" : "Save")</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Show the choices box only for multiple choice.
+        (function () {
+            const mode = document.getElementById('answer-mode');
+            const group = document.getElementById('choices-group');
+            if (!mode || !group) return;
+            const sync = () => group.hidden = mode.value !== '@AnswerMode.Choice';
+            mode.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

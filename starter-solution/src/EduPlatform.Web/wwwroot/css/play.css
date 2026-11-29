@@ -1,0 +1,130 @@
+/* DecodeHall "Play" area (DH-1). Uses the Mint tokens from site.css. */
+
+.play-hero,
+.puzzle-panel {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 1.5rem;
+}
+
+.play-stat {
+  background: var(--bg-mint);
+  border-radius: 999px;
+  padding: .3rem .8rem;
+  font-size: .9rem;
+}
+
+.payout-table { max-width: 22rem; }
+
+.puzzle-card {
+  display: block;
+  height: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 1rem 1.1rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-left: 4px solid var(--accent-purple);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.puzzle-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); color: var(--text-primary); }
+.puzzle-card.is-correct { border-left-color: var(--btn-success); }
+.puzzle-card.is-wrong   { border-left-color: #E57373; }
+
+.lang-tag {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .75rem;
+  background: var(--accent-purple);
+  border-radius: 4px;
+  padding: 0 .35rem;
+  margin-right: .25rem;
+}
+
+.puzzle-code,
+.reveal-box,
+.choice-option pre,
+.answer-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9rem;
+}
+
+.puzzle-code {
+  background: #1F1F2C;
+  color: #F5F5F7;
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.wager-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .6rem;
+}
+.wager-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .1rem;
+  border: 2px solid rgba(0,0,0,.08);
+  border-radius: var(--radius-md);
+  padding: .7rem .5rem;
+  cursor: pointer;
+  text-align: center;
+}
+.wager-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.wager-chip .chips { color: #F9A825; letter-spacing: .1em; }
+.wager-chip .label { font-weight: 600; }
+.wager-chip .odds  { font-size: .8rem; }
+.wager-chip:has(input:checked) { border-color: var(--btn-success); background: var(--bg-mint); }
+.wager-chip:has(input:focus-visible) { outline: 2px solid var(--btn-success); outline-offset: 2px; }
+
+#answer-step.is-locked { opacity: .45; }
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  border: 1px solid rgba(0,0,0,.1);
+  border-radius: 8px;
+  padding: .5rem .75rem;
+  cursor: pointer;
+}
+.choice-option:has(input:checked) { border-color: var(--btn-success); background: var(--bg-mint); }
+
+.reveal {
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  background: #F7F7FA;
+}
+.reveal.is-correct { background: #E8F5E9; }
+.reveal.is-wrong   { background: #FDECEA; }
+.reveal-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(0,0,0,.06);
+  border-radius: 6px;
+  padding: .5rem .75rem;
+  min-height: 2.4rem;
+  white-space: pre-wrap;
+  margin: 0;
+}
+.explanation { white-space: pre-wrap; }
+
+/* Navbar points widget */
+.play-points {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-weight: 600;
+  background: var(--accent-orange);
+  border-radius: 999px;
+  padding: .2rem .7rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+.play-points:hover { color: var(--text-primary); filter: brightness(.97); }

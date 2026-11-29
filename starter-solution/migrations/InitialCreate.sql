@@ -591,3 +591,122 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE TABLE [Puzzles] (
+        [Id] uniqueidentifier NOT NULL,
+        [CourseId] uniqueidentifier NULL,
+        [AuthorId] uniqueidentifier NOT NULL,
+        [Kind] int NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Prompt] nvarchar(2000) NOT NULL,
+        [Code] nvarchar(4000) NOT NULL,
+        [Language] nvarchar(30) NOT NULL,
+        [Topic] nvarchar(60) NOT NULL,
+        [Difficulty] int NOT NULL,
+        [AnswerMode] int NOT NULL,
+        [ExpectedAnswer] nvarchar(1000) NOT NULL,
+        [Explanation] nvarchar(4000) NULL,
+        [Status] int NOT NULL,
+        [PublishedAt] datetime2 NULL,
+        [Choices] nvarchar(4000) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetime2 NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_Puzzles] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Puzzles_Courses_CourseId] FOREIGN KEY ([CourseId]) REFERENCES [Courses] ([Id]) ON DELETE NO ACTION
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE TABLE [PuzzleAttempts] (
+        [Id] uniqueidentifier NOT NULL,
+        [PuzzleId] uniqueidentifier NOT NULL,
+        [StudentId] uniqueidentifier NOT NULL,
+        [Chips] int NOT NULL,
+        [Answer] nvarchar(1000) NOT NULL,
+        [IsCorrect] bit NOT NULL,
+        [Points] int NOT NULL,
+        [AnsweredAt] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetime2 NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_PuzzleAttempts] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_PuzzleAttempts_Puzzles_PuzzleId] FOREIGN KEY ([PuzzleId]) REFERENCES [Puzzles] ([Id]) ON DELETE NO ACTION
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE INDEX [IX_PuzzleAttempts_PuzzleId] ON [PuzzleAttempts] ([PuzzleId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UQ_PuzzleAttempts_Student_Puzzle] ON [PuzzleAttempts] ([StudentId], [PuzzleId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE INDEX [IX_Puzzles_AuthorId] ON [Puzzles] ([AuthorId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE INDEX [IX_Puzzles_CourseId] ON [Puzzles] ([CourseId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    CREATE INDEX [IX_Puzzles_Status_CourseId] ON [Puzzles] ([Status], [CourseId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261129195126_PlayPuzzles'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261129195126_PlayPuzzles', N'8.0.2');
+END;
+GO
+
+COMMIT;
+GO
+

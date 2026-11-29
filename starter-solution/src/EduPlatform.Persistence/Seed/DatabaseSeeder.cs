@@ -2,6 +2,7 @@ using Bogus;
 using EduPlatform.Domain.Courses;
 using EduPlatform.Domain.Common;
 using EduPlatform.Domain.Enrollment;
+using EduPlatform.Domain.Play;
 using EduPlatform.Infrastructure.Identity;
 using EduPlatform.Persistence.Context;
 using Microsoft.AspNetCore.Identity;
@@ -33,6 +34,7 @@ public class DatabaseSeeder
         await SeedCoursesAsync(ct);
         await _db.SaveChangesAsync(ct);
         await SeedDemoActivityAsync(ct);
+        await SeedPuzzlesAsync(ct);
     }
 
     /// <summary>
@@ -100,6 +102,80 @@ public class DatabaseSeeder
             await _db.Enrollments.Where(e => e.Id == enrollment.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(e => e.EnrolledAtUtc, when), ct);
         }
+    }
+
+    /// <summary>
+    /// DecodeHall DH-1: six global practice drills (admin) and two drills on a course student1 is
+    /// enrolled in (instructor). Expected outputs were traced by hand: nothing is executed.
+    /// Runs once — skipped when any puzzle exists.
+    /// </summary>
+    private async Task SeedPuzzlesAsync(CancellationToken ct)
+    {
+        if (await _db.Puzzles.IgnoreQueryFilters().AnyAsync(ct)) return;
+
+        var admin = await _users.FindByEmailAsync("admin@eduplatform.dev");
+        var instructor = await _users.FindByEmailAsync("instructor@eduplatform.dev");
+        var student1 = await _users.FindByEmailAsync("student1@eduplatform.dev");
+        if (admin is null || instructor is null) return;
+
+        Puzzle Text(Guid author, Guid? course, string title, string lang, string topic, int diff, string code, string expected, string why) =>
+            Puzzle.CreateGuessOutput(author, course, title, "What does this print?", code, lang, topic, diff,
+                AnswerMode.ExactText, expected, null, why);
+        Puzzle Choice(Guid author, Guid? course, string title, string lang, string topic, int diff, string code, string expected, string[] choices, string why) =>
+            Puzzle.CreateGuessOutput(author, course, title, "What does this print?", code, lang, topic, diff,
+                AnswerMode.Choice, expected, choices, why);
+
+        var puzzles = new List<Puzzle>
+        {
+            Text(admin.Id, null, "Slicing the evens", "python", "slicing", 2,
+                "def f(xs):\n    return [x for x in xs if x % 2 == 0][1:]\n\nprint(f([1, 2, 3, 4, 5, 6]))",
+                "[4, 6]",
+                "The comprehension keeps [2, 4, 6]; the slice [1:] drops the first element."),
+            Text(admin.Id, null, "The bucket that remembers", "python", "default-arguments", 3,
+                "def add(item, bucket=[]):\n    bucket.append(item)\n    return bucket\n\nadd(1)\nprint(add(2))",
+                "[1, 2]",
+                "A default value is evaluated once, when the function is defined. Both calls append to the same list."),
+            Choice(admin.Id, null, "Loose equality", "javascript", "type-coercion", 3,
+                "console.log([0 == \"\", null == undefined, NaN == NaN].join(\" \"));",
+                "true true false",
+                new[] { "true true false", "false true false", "true false false", "true true true" },
+                "\"\" coerces to 0; null and undefined are loosely equal only to each other; NaN is never equal to anything, itself included."),
+            Choice(admin.Id, null, "Counting with NULL", "sql", "null-propagation", 3,
+                "SELECT COUNT(*), COUNT(score), SUM(score) + NULL\nFROM (VALUES (10), (NULL), (5)) AS t(score);",
+                "3 | 2 | NULL",
+                new[] { "3 | 2 | NULL", "3 | 3 | 15", "2 | 2 | 15", "3 | 2 | 15" },
+                "COUNT(*) counts rows; COUNT(col) skips NULLs; any arithmetic with NULL is NULL."),
+            Text(admin.Id, null, "Late-binding lambdas", "python", "closures", 4,
+                "fns = [lambda: i for i in range(3)]\nprint([f() for f in fns])",
+                "[2, 2, 2]",
+                "Each lambda looks up i when it is called, after the loop has finished with i == 2."),
+            Text(admin.Id, null, "Seven halves", "csharp", "integer-division", 2,
+                "int a = 7, b = 2;\ndouble c = a / b;\nConsole.WriteLine(c);",
+                "3",
+                "a / b is integer division (3) before the conversion to double; 3.0 prints as 3."),
+        };
+
+        var course = student1 is null ? null : await _db.Enrollments
+            .Where(e => e.StudentId == student1.Id && e.Status != EnrollmentStatus.Cancelled)
+            .Join(_db.Courses, e => e.CourseId, c => c.Id, (e, c) => c)
+            .Where(c => c.InstructorId == instructor.Id)
+            .OrderBy(c => c.Title)
+            .FirstOrDefaultAsync(ct);
+        if (course is not null)
+        {
+            puzzles.Add(Text(instructor.Id, course.Id, "Summing a range", "python", "loops", 1,
+                "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+                "10",
+                "range(1, 5) stops before 5: 1 + 2 + 3 + 4."));
+            puzzles.Add(Text(instructor.Id, course.Id, "Sorting numbers", "javascript", "sorting", 3,
+                "console.log([10, 9, 1, 2].sort().join(\",\"));",
+                "1,10,2,9",
+                "Without a compare function, sort() compares elements as strings."));
+        }
+
+        foreach (var p in puzzles) p.Publish();
+        await _db.Puzzles.AddRangeAsync(puzzles, ct);
+        await _db.SaveChangesAsync(ct);
     }
 
     private async Task SeedCategoriesAsync(CancellationToken ct)

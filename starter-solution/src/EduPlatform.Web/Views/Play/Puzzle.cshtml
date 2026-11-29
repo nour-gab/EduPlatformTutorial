@@ -1,0 +1,134 @@
+@model PuzzlePageVm
+@using EduPlatform.Domain.Play
+@{
+    var p = Model.Puzzle;
+    ViewData["Title"] = p.Title + " — Play";
+    var outcome = TempData["PlayOutcome"] as string;
+}
+
+<nav class="small mb-3">
+    <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> All drills</a>
+</nav>
+
+<article class="puzzle-panel">
+    <header class="mb-3">
+        <div class="small text-secondary mb-1">
+            <span class="lang-tag">@p.Language</span>
+            @p.Topic · difficulty @p.Difficulty/5 ·
+            @(p.CourseTitle is null ? "Practice pool" : p.CourseTitle)
+        </div>
+        <h1 class="h4 mb-0">@p.Title</h1>
+    </header>
+
+    @if (p.IsPreview)
+    {
+        <div class="alert alert-info small">
+            <i class="bi bi-eye"></i> Author preview — students see this page without the answer until they've wagered.
+        </div>
+    }
+
+    <p class="mb-2">@(string.IsNullOrWhiteSpace(p.Prompt) ? "What does this print?" : p.Prompt)</p>
+    <pre class="puzzle-code" aria-label="Code"><code>@p.Code</code></pre>
+
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-warning">@err</div>
+    }
+
+    @if (p.CanAnswer)
+    {
+        <form asp-action="Guess" asp-route-id="@p.Id" method="post" id="guess-form" class="mt-3">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <fieldset class="mb-3">
+                <legend class="fs-6 fw-semibold mb-2">1. How sure are you? <span class="text-secondary fw-normal">(wager first)</span></legend>
+                <div class="wager-options" role="radiogroup">
+                    @foreach (var (chips, label, win, lose) in new[] { (1, "Not sure", 10, 2), (2, "Fairly sure", 25, 10), (3, "Certain", 50, 30) })
+                    {
+                        <label class="wager-chip">
+                            <input type="radio" name="Chips" value="@chips" checked="@(Model.Form.Chips == chips)" required />
+                            <span class="chips">@string.Concat(Enumerable.Repeat("● ", chips)).Trim()</span>
+                            <span class="label">@label</span>
+                            <span class="odds"><span class="text-success">+@win</span> / <span class="text-danger">−@lose</span></span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <fieldset class="mb-3" id="answer-step">
+                <legend class="fs-6 fw-semibold mb-2">2. What does it print?</legend>
+                @if (p.AnswerMode == AnswerMode.Choice)
+                {
+                    <div class="d-grid gap-2">
+                        @foreach (var choice in p.Choices)
+                        {
+                            <label class="choice-option">
+                                <input type="radio" name="Answer" value="@choice" checked="@(Model.Form.Answer == choice)" required />
+                                <pre class="mb-0">@choice</pre>
+                            </label>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <textarea name="Answer" class="form-control answer-box" rows="3" maxlength="@Puzzle.AnswerMax"
+                              placeholder="Type the exact output" spellcheck="false" required>@Model.Form.Answer</textarea>
+                    <div class="form-text">Exact match. Trailing spaces and blank lines are ignored; spacing inside a line is not.</div>
+                }
+            </fieldset>
+
+            <button type="submit" class="btn btn-success px-4">Lock it in</button>
+            <span class="small text-secondary ms-2">One try per drill — the answer is revealed after you submit.</span>
+        </form>
+    }
+
+    @if (p.Reveal is { } r)
+    {
+        <section class="reveal mt-4 @(p.IsPreview ? "" : r.IsCorrect ? "is-correct" : "is-wrong")" aria-live="polite">
+            @if (!p.IsPreview)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="fs-5">
+                        @if (r.IsCorrect)
+                        {
+                            <i class="bi bi-check-circle-fill text-success"></i> @(outcome == "correct" ? "Correct!" : "You got this one right")
+                        }
+                        else
+                        {
+                            <i class="bi bi-x-circle-fill text-danger"></i> @(outcome == "wrong" ? "Not quite" : "You missed this one")
+                        }
+                    </strong>
+                    <span class="badge fs-6 @(r.Points >= 0 ? "bg-success" : "bg-danger")">@(r.Points > 0 ? "+" : "")@r.Points</span>
+                </div>
+                <p class="small text-secondary mb-2">
+                    You wagered @r.Chips chip@(r.Chips == 1 ? "" : "s").
+                    @if (!r.IsCorrect && r.Chips == 3) { <text>A 1-chip wager would have cost only 2 points — bet high only when you'd bet your lunch on it.</text> }
+                    else if (r.IsCorrect && r.Chips == 1) { <text>Right on a 1-chip bet: if you were actually sure, 3 chips would have paid 50.</text> }
+                </p>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <div class="small text-secondary">Your answer</div>
+                        <pre class="reveal-box">@r.MyAnswer</pre>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-secondary">Actual output</div>
+                        <pre class="reveal-box">@r.ExpectedAnswer</pre>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="small text-secondary">Expected output</div>
+                <pre class="reveal-box">@r.ExpectedAnswer</pre>
+            }
+            @if (!string.IsNullOrWhiteSpace(r.Explanation))
+            {
+                <div class="small text-secondary mt-2">Why</div>
+                <p class="explanation mb-0">@r.Explanation</p>
+            }
+        </section>
+        <a asp-action="Index" class="btn btn-outline-success mt-3">Next drill <i class="bi bi-arrow-right"></i></a>
+    }
+</article>
+
+@section Scripts { <script src="~/js/play-wager.js" asp-append-version="true"></script> }
