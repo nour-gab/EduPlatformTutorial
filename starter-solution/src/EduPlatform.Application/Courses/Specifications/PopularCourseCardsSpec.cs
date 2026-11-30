@@ -24,7 +24,8 @@ public sealed class PopularCourseCardsSpec : Specification<Course, CourseCardDto
             c.EnrollmentCount,
             c.Category.ColorHex,
             c.Price.Amount,
-            c.Price.Currency));
+            c.Price.Currency,
+            c.Category.Name));
         Query.AsNoTracking();
     }
 }

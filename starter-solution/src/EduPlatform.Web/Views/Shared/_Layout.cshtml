@@ -1,101 +1,124 @@
-@* EduPlatform.Web/Views/Shared/_Layout.cshtml — Ch.13 Mint Layout *@
+@* EduPlatform.Web/Views/Shared/_Layout.cshtml — UI-1 shell (top bar + icon rail), from diagrams/ref_ui *@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(params string[] names) => names.Contains(controller, StringComparer.OrdinalIgnoreCase) ? "is-active" : "";
+    var isProfile = controller == "Account" && action == "Profile";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] — EduPlatform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/profile-sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/play.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="navbar navbar-edu navbar-expand-md sticky-top">
-        <div class="container">
-            <a asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold">
-                EduPlatform
-            </a>
-            <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
-                <span class="navbar-toggler-icon"></span>
+<body class="dh-body">
+    <a href="#main" class="visually-hidden-focusable dh-skip">Skip to content</a>
+
+    <header class="dh-header">
+        <div class="dh-topbar">
+            <button type="button" class="dh-burger" id="rail-toggle" aria-controls="rail" aria-expanded="false" aria-label="Menu">
+                <i class="bi bi-list"></i>
             </button>
-            <div class="collapse navbar-collapse" id="nav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a asp-controller="Home" asp-action="Index"
-                           class="nav-link link-dark">Browse</a>
-                    </li>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <li class="nav-item">
-                            <a asp-controller="Play" asp-action="Index" class="nav-link link-dark">Play</a>
-                        </li>
-                    }
-                    @* Ch.21 §21.6: AuthorizeTagHelper removes these <li>s server-side for other users. *@
-                    <li class="nav-item" asp-roles="Instructor">
-                        <a asp-controller="Instructor" asp-action="Index"
-                           class="nav-link link-dark">Instructor</a>
-                    </li>
-                    <li class="nav-item" asp-roles="Instructor,Admin">
-                        <a asp-controller="AuthorPuzzles" asp-action="Index"
-                           class="nav-link link-dark">Puzzles</a>
-                    </li>
-                    <li class="nav-item" asp-roles="Admin">
-                        <a asp-controller="Admin" asp-action="Index"
-                           class="nav-link link-dark">Admin</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <li class="nav-item d-flex align-items-center me-2">
-                            @await Component.InvokeAsync("PlayPoints")
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="MyCourses" asp-action="Index"
-                               class="nav-link link-dark">My courses</a>
-                        </li>
-                        <li class="nav-item">
-                            @* Logout is [HttpPost] + antiforgery, so it must be a form, not a link. *@
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                <button type="submit" class="nav-link link-dark btn btn-link">Sign out</button>
-                            </form>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item">
-                            <a asp-controller="Account" asp-action="Login"
-                               class="nav-link link-dark">Log in</a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Account" asp-action="Register"
-                               class="btn btn-success btn-sm ms-2 px-3">Get started</a>
-                        </li>
-                    }
-                </ul>
+            <a asp-controller="Home" asp-action="Index" class="dh-brand">EduPlatform</a>
+
+            <form asp-controller="Home" asp-action="Index" method="get" class="dh-search" role="search">
+                <label for="top-search" class="visually-hidden">Search courses</label>
+                <input id="top-search" name="q" type="search" placeholder="Search courses…" value="@Context.Request.Query["q"]" autocomplete="off" />
+                <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+            </form>
+
+            <div class="dh-topbar-end">
+                @if (signedIn)
+                {
+                    @await Component.InvokeAsync("PlayPoints")
+                    @* Logout is [HttpPost] + antiforgery, so it must be a form, not a link. *@
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign out">
+                            <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Sign out</span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-secondary">Log in</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-success">Get started</a>
+                }
             </div>
         </div>
+
+        <nav class="dh-rail" id="rail" aria-label="Main">
+            @if (signedIn)
+            {
+                <a asp-controller="Account" asp-action="Profile" class="dh-rail-item dh-rail-profile @(isProfile ? "is-active" : "")" title="Profile">
+                    <span class="dh-rail-icon"><i class="bi bi-person-circle"></i></span>
+                    <span class="dh-rail-label">Me</span>
+                </a>
+                <a asp-controller="MyCourses" asp-action="Index" class="dh-rail-item @Active("MyCourses")">
+                    <span class="dh-rail-icon"><i class="bi bi-grid-1x2"></i></span>
+                    <span class="dh-rail-label">My courses</span>
+                </a>
+            }
+            <a asp-controller="Home" asp-action="Index" class="dh-rail-item @Active("Home", "Course", "Review")">
+                <span class="dh-rail-icon"><i class="bi bi-journal-bookmark"></i></span>
+                <span class="dh-rail-label">Browse</span>
+            </a>
+            @if (signedIn)
+            {
+                <a asp-controller="Play" asp-action="Index" class="dh-rail-item @Active("Play")">
+                    <span class="dh-rail-icon"><i class="bi bi-map"></i></span>
+                    <span class="dh-rail-label">Play</span>
+                </a>
+            }
+            @* Ch.21 §21.6: AuthorizeTagHelper removes these server-side for other users. *@
+            <a asp-controller="Instructor" asp-action="Index" class="dh-rail-item @Active("Instructor")" asp-roles="Instructor">
+                <span class="dh-rail-icon"><i class="bi bi-easel2"></i></span>
+                <span class="dh-rail-label">Instructor</span>
+            </a>
+            <a asp-controller="AuthorPuzzles" asp-action="Index" class="dh-rail-item @Active("AuthorPuzzles")" asp-roles="Instructor,Admin">
+                <span class="dh-rail-icon"><i class="bi bi-puzzle"></i></span>
+                <span class="dh-rail-label">Puzzles</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Index" class="dh-rail-item @Active("Admin")" asp-roles="Admin">
+                <span class="dh-rail-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="dh-rail-label">Admin</span>
+            </a>
+            @if (!signedIn)
+            {
+                <a asp-controller="Account" asp-action="Login" class="dh-rail-item">
+                    <span class="dh-rail-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+                    <span class="dh-rail-label">Log in</span>
+                </a>
+            }
+        </nav>
     </header>
 
-    <main class="container py-4">
+    <main id="main" class="dh-main">
         <div class="row g-4">
-            <div class="col-12 @(User.Identity?.IsAuthenticated == true ? "col-lg-8" : "")">
+            <div class="col-12 @(signedIn ? "col-xl-8" : "")">
                 @RenderBody()
             </div>
-            @if (User.Identity?.IsAuthenticated == true)
+            @if (signedIn)
             {
-                <aside class="col-12 col-lg-4">
+                <aside class="col-12 col-xl-4">
                     @await Component.InvokeAsync("ProfileSidebar")
                 </aside>
             }
         </div>
+        <footer class="dh-footer">
+            &copy; @DateTime.UtcNow.Year EduPlatform — built with .NET 8 + MediatR
+        </footer>
     </main>
-
-    <footer class="container text-center py-4 text-muted small">
-        &copy; @DateTime.UtcNow.Year EduPlatform — built with .NET 8 + MediatR
-    </footer>
 
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js" crossorigin="anonymous"></script>
@@ -103,4 +126,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

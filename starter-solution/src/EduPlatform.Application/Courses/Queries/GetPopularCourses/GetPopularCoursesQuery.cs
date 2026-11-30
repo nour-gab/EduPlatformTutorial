@@ -14,4 +14,5 @@ public record CourseCardDto(
     int EnrollmentCount,
     string CategoryColorHex,
     decimal PriceAmount,
-    string PriceCurrency);
+    string PriceCurrency,
+    string CategoryName = "");

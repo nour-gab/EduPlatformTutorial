@@ -1,3 +1,4 @@
+using EduPlatform.Application.Play.Queries.GetMyPlayStats;
 using EduPlatform.Application.Activity.Queries.GetWeeklyActivity;
 using EduPlatform.Application.Enrollment.Queries.GetMyCourses;
 using EduPlatform.Application.Enrollment.Queries.GetMyCoursesSummary;
@@ -26,15 +27,16 @@ public class ProfileSidebarViewComponent : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync()
     {
         if (UserClaimsPrincipal?.FindFirst("sub")?.Value is null)
-            return View(new ProfileSidebarVm(null, null, Array.Empty<MyCourseDto>()));
+            return View(new ProfileSidebarVm(null, null, Array.Empty<MyCourseDto>(), null));
 
         // Awaited one by one (the chapter uses Task.WhenAll): all three share the request's scoped
         // DbContext, which EF Core can't use concurrently. On warm caches these cost ~0 ms anyway.
         var userCard = await TrySend(new GetUserCardQuery());
         var activity = await TrySend(new GetWeeklyActivityQuery());
         var myCourses = await TrySend(new GetMyCoursesSummaryQuery(Limit: 3));
+        var play = await TrySend(new GetMyPlayStatsQuery()); // UI-1 stats card (cached, shared with the top bar)
 
-        return View(new ProfileSidebarVm(userCard, activity, myCourses ?? Array.Empty<MyCourseDto>()));
+        return View(new ProfileSidebarVm(userCard, activity, myCourses ?? Array.Empty<MyCourseDto>(), play));
     }
 
     private async Task<T?> TrySend<T>(IRequest<Ardalis.Result.Result<T>> query) where T : class
@@ -55,4 +57,5 @@ public class ProfileSidebarViewComponent : ViewComponent
 public record ProfileSidebarVm(
     UserCardDto? UserCard,
     WeeklyActivityDto? Activity,
-    IReadOnlyList<MyCourseDto> MyCourses);
+    IReadOnlyList<MyCourseDto> MyCourses,
+    PlayStatsDto? Play);

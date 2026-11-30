@@ -53,8 +53,7 @@ public class GetPlayHubQueryHandler : IRequestHandler<GetPlayHubQuery, Result<Pl
             return new PuzzleCardDto(p.Id, p.Title, p.Topic, p.Difficulty, p.Language,
                 c?.Title, c?.Slug, a is not null, a?.IsCorrect, a?.Points, a?.Wager.Chips);
         })
-        // Unanswered first, so the next drill is always at the top.
-        .OrderBy(c => c.Answered)
+        // Stable order (difficulty, then title — from the spec): the order of levels on the maps.
         .ToList();
 
         return Result.Success(new PlayHubDto(

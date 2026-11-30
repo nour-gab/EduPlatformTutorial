@@ -1,0 +1,105 @@
+@model PlayWorldPageVm
+@{
+    var w = Model.World;
+    ViewData["Title"] = $"{w.Info.Name} — Play";
+    string NodeClass(LevelState s) => s switch
+    {
+        LevelState.Solved => "is-solved",
+        LevelState.Missed => "is-missed",
+        LevelState.Next => "is-next",
+        _ => "is-open",
+    };
+    string StateText(LevelState s) => s switch
+    {
+        LevelState.Solved => "solved",
+        LevelState.Missed => "played",
+        LevelState.Next => "next up",
+        _ => "not played yet",
+    };
+}
+
+<nav class="small mb-3" aria-label="Breadcrumb">
+    <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> All worlds</a>
+</nav>
+
+<section class="dh-card world-header mb-4" style="--world:@w.Info.Color">
+    <div class="world-header-emoji" aria-hidden="true">@w.Info.Emoji</div>
+    <div class="flex-grow-1">
+        <h1 class="h3 mb-1">@w.Info.Name</h1>
+        <p class="mb-2 text-secondary">@w.Info.Tagline</p>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="dh-pill dh-pill--white">⭐ @w.Solved / @w.Levels.Count solved</span>
+            <span class="dh-pill dh-pill--white">@(w.Points >= 0 ? "+" : "")@w.Points stars</span>
+            @if (w.Next is { } next)
+            {
+                <a asp-action="Puzzle" asp-route-id="@next.Card.Id" class="dh-pill dh-pill--lime">▶ Play level @next.Number</a>
+            }
+        </div>
+    </div>
+    <div class="dh-donut dh-donut--lime d-none d-sm-grid" style="--pct:@w.PercentDone" data-label="@(w.PercentDone)%"
+         role="img" aria-label="@w.PercentDone percent of levels played"></div>
+</section>
+
+<section class="dh-card world-map-card" style="--world:@w.Info.Color">
+    <h2 class="visually-hidden">Map of @w.Info.Name</h2>
+    <div class="world-map" style="height:@(w.Height)px" data-testid="world-map">
+        <svg class="world-path" viewBox="0 0 100 @w.Height" preserveAspectRatio="none" aria-hidden="true">
+            <path d="@w.PathData" class="world-path-shadow" vector-effect="non-scaling-stroke" />
+            <path d="@w.PathData" class="world-path-road" vector-effect="non-scaling-stroke" />
+        </svg>
+
+        <ol class="world-levels">
+            @foreach (var l in w.Levels)
+            {
+                <li class="world-level @NodeClass(l.State) @(l.LabelLeft ? "label-left" : "")"
+                    style="left:@(l.X.ToString(System.Globalization.CultureInfo.InvariantCulture))%; top:@(l.Y)px">
+                    <a asp-action="Puzzle" asp-route-id="@l.Card.Id" class="world-node" data-level="@l.Number"
+                       aria-label="Level @l.Number: @l.Card.Title (@StateText(l.State))">
+                        @switch (l.State)
+                        {
+                            case LevelState.Solved: <span aria-hidden="true">★</span> break;
+                            case LevelState.Missed: <i class="bi bi-check-lg" aria-hidden="true"></i> break;
+                            default: <span aria-hidden="true">@l.Number</span> break;
+                        }
+                    </a>
+                    <div class="world-label">
+                        <div class="world-label-title">@l.Card.Title</div>
+                        <div class="world-label-meta">
+                            @(new string('●', l.Card.Difficulty))<span class="opacity-25">@(new string('●', 5 - l.Card.Difficulty))</span>
+                            @if (l.Card.Points is { } pts)
+                            {
+                                <span class="world-label-points @(pts >= 0 ? "is-plus" : "is-minus")">@(pts > 0 ? "+" : "")@pts</span>
+                            }
+                        </div>
+                        @if (l.Card.CourseTitle is { } course)
+                        {
+                            <span class="dh-tag dh-tag--peri mt-1">@course</span>
+                        }
+                    </div>
+                    @if (l.State == LevelState.Next)
+                    {
+                        <div class="world-here" aria-hidden="true">
+                            <partial name="_Mascot" model="@("happy")" />
+                            <span class="world-here-text">You are here!</span>
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+
+        <div class="world-finish @(w.Complete ? "is-done" : "")" style="top:@(w.FinishY)px">
+            <span aria-hidden="true">@(w.Complete ? "🏆" : w.Info.Finish)</span>
+            <span class="world-finish-text">@(w.Complete ? "World complete!" : "Finish")</span>
+        </div>
+    </div>
+</section>
+
+@if (Model.AllWorlds.Count > 1)
+{
+    <div class="d-flex flex-wrap gap-2 mt-4 justify-content-center">
+        @foreach (var other in Model.AllWorlds.Where(o => o.Info.Key != w.Info.Key))
+        {
+            <a asp-action="World" asp-route-key="@other.Info.Key" class="dh-pill">@other.Info.Emoji @other.Info.Name</a>
+        }
+    </div>
+}

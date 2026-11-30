@@ -98,9 +98,23 @@ Stop the SQL Server container when finished with `docker compose down` (the name
 | Admin      | `admin@eduplatform.dev`      | `Admin123!`      | `/Admin` — KPIs, charts, approve pending courses; `/AuthorPuzzles` — global drills |
 | Student    | `student1@eduplatform.dev` … `student8@eduplatform.dev` | `Student123!` | seeded with enrollments; or register your own at `/Account/Register` |
 
+### Look & feel
+
+The UI follows `diagrams/ref_ui/`:
+- **Type and colour:** Poppins; lavender / lime / periwinkle pastels.
+- **Cards and buttons:** white "sticker" cards with a hard navy shadow; pill buttons with an ink outline.
+- **Layout:** a left icon rail, and a top bar with search, ⭐ points and 🔥 daily streak.
+- **Where it lives:** tokens and Bootstrap overrides in `wwwroot/css/theme.css`; the shell and catalog in
+  `site.css`; the Play area in `play.css`.
+
+The vendored libraries in `wwwroot/lib` (Bootstrap 5.3.3, jQuery 3.7.1, Chart.js 4.4.2) are the real files. Until
+UI-1 they were placeholders, so Bootstrap layout, client validation and the admin charts never worked. They match
+`libman.json` (Chart.js comes from jsDelivr, because cdnjs has no 4.4.2).
+
 ### Manual test checklist
 
 1. `/` — home page lists courses; click a category chip (the popular grid refreshes via HTMX, URL updates).
+   Type a word in the top-bar search pill: `/?q=word` lists matching courses.
 2. `/course/{slug}` — course detail with lessons and reviews; `/course/does-not-exist` shows the 404 page.
 3. Register a student (or log in as `student1@eduplatform.dev`) → **Enroll** on a course → it appears in
    `/MyCourses` and in the right-hand **sidebar** → open `/learn/{slug}` and click **Mark complete**: the sidebar's
@@ -114,9 +128,11 @@ Stop the SQL Server container when finished with `docker compose down` (the name
    Reject; each action adds an `AdminActionLogs` row shown under *Recent admin actions*. The approved course is
    now public at `/course/{slug}`.
 6. A student visiting `/Instructor` or `/Admin` is redirected to Access Denied. **Sign out** from the navbar.
-7. **DecodeHall: Guess the Output** (`tasks/dh-01.tasks.md`). As `student1`, open **Play** (`/play`): 6 global
-   practice drills plus 2 on a course you're enrolled in. Pick a drill, **wager 1–3 chips** (the answer box
-   unlocks), type the output and **Lock it in**. The page reveals the real output and the points (+10/+25/+50
+7. **DecodeHall: Guess the Output** (`tasks/dh-01.tasks.md`, maps in `tasks/ui-01.tasks.md`). As `student1`,
+   open **Play** in the left rail (`/play`). Drills are grouped into worlds by language: Python Jungle,
+   JavaScript Island, SQL Castle and C# Space Station. Open a world to see its **adventure map**: a winding path of
+   levels where the next one pulses and Bit the robot says "You are here". On a level, pick how sure you are
+   (🤔 / 🙂 / 😎 = 1–3 chips; the answer box unlocks), type the output and **Lock it in!** The page reveals the real output and the points (+10/+25/+50
    when right, −2/−10/−30 when wrong). The ⭐ badge in the navbar updates; it never shows below 0, even though
    the ledger can. Each drill takes one try. A freshly registered student only sees the global drills.
    As the instructor, open **Puzzles** (`/AuthorPuzzles`) → **New drill** on one of your courses → **Preview** →

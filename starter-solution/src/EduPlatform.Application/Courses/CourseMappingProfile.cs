@@ -18,7 +18,8 @@ public class CourseMappingProfile : Profile
                 c.EnrollmentCount,
                 c.Category.ColorHex,
                 c.Price.Amount,
-                c.Price.Currency));
+                c.Price.Currency,
+                c.Category.Name));
 
         CreateMap<Lesson, LessonSummaryDto>()
             .ConstructUsing(l => new LessonSummaryDto(l.Id, l.Title, l.Order, l.IsPreview));

@@ -1,6 +1,6 @@
-@model int
-<a asp-controller="Play" asp-action="Index" class="play-points" title="Your DecodeHall points">
-    <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
-    <span data-testid="play-points">@Model</span>
-    <span class="visually-hidden">points</span>
+@model EduPlatform.Application.Play.Queries.GetMyPlayStats.PlayStatsDto
+<a asp-controller="Play" asp-action="Index" class="dh-stats"
+   title="@Model.Points points · @Model.Streak-day streak" aria-label="@Model.Points points, @Model.Streak day streak">
+    <span><span class="dh-stat-icon dh-stat-icon--star" aria-hidden="true"><i class="bi bi-star"></i></span><span data-testid="play-points">@Model.Points</span></span>
+    <span><span class="dh-stat-icon dh-stat-icon--flame" aria-hidden="true"><i class="bi bi-fire"></i></span><span data-testid="play-streak">@Model.Streak</span></span>
 </a>

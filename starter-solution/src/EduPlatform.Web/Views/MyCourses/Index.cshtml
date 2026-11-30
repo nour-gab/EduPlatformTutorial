@@ -1,62 +1,72 @@
-@* EduPlatform.Web/Views/MyCourses/Index.cshtml — Ch.18 §18.2 *@
+@* EduPlatform.Web/Views/MyCourses/Index.cshtml — Ch.18 §18.2, UI-1 sticker cards *@
 @using EduPlatform.Application.Enrollment.Queries.GetMyCourses
 @using EduPlatform.Domain.Enrollment
 @model IReadOnlyList<MyCourseDto>
 @{
     ViewData["Title"] = "My Courses";
+    var done = Model.Count(c => c.Status == EnrollmentStatus.Completed);
 }
 
-<div class="container py-5">
-    <h1 class="h4 mb-4">My Courses</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">My courses</h1>
+        <p class="text-secondary mb-0">
+            @if (Model.Any()) { <text>@Model.Count course@(Model.Count == 1 ? "" : "s") · @done finished</text> }
+            else { <text>Your learning starts here.</text> }
+        </p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Find a course</a>
+</div>
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">
-            You haven't enrolled in any courses yet.
-            <a asp-controller="Home" asp-action="Index" class="alert-link">Browse courses</a>
-        </div>
-    }
-    else
-    {
-        <div class="row g-4">
-            @foreach (var course in Model)
-            {
-                var pct = course.TotalLessons == 0 ? 0
-                    : (int)Math.Round(100.0 * course.CompletedLessons / course.TotalLessons);
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body d-flex flex-column p-4">
-                            <span class="badge mb-2 text-dark"
-                                  style="background-color:@course.CategoryColorHex; width:fit-content">
-                                @course.Status
-                            </span>
-                            <h2 class="h6 mb-3">@course.Title</h2>
+@if (!Model.Any())
+{
+    <div class="dh-card dh-empty">
+        <partial name="_Mascot" model="@("think")" />
+        <p class="mt-3">You haven't enrolled in any courses yet.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-success">Browse courses</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach (var course in Model)
+        {
+            var pct = course.TotalLessons == 0 ? 0
+                : (int)Math.Round(100.0 * course.CompletedLessons / course.TotalLessons);
+            var finished = course.Status == EnrollmentStatus.Completed;
+            <div class="col">
+                <div class="course-card my-course-card">
+                    <span class="dh-tag @(finished ? "dh-tag--lime" : course.CompletedLessons > 0 ? "dh-tag--sun" : "")">
+                        @(finished ? "Finished 🎉" : course.CompletedLessons > 0 ? "In progress" : "New")
+                    </span>
+                    <span class="course-card-swatch" style="background-color:@course.CategoryColorHex" aria-hidden="true"></span>
 
-                            <div class="progress mb-2" style="height:6px">
-                                <div class="progress-bar bg-success" style="width:@pct%"></div>
-                            </div>
-                            <small class="text-muted mb-3">
-                                @course.CompletedLessons / @course.TotalLessons lessons · @pct%
-                            </small>
+                    <h2 class="course-card-title">@course.Title</h2>
 
-                            <div class="mt-auto">
-                                @if (course.Status == EnrollmentStatus.Completed)
-                                {
-                                    <span class="badge bg-success">Completed</span>
-                                }
-                                else
-                                {
-                                    <a asp-controller="MyCourses" asp-action="Learn"
-                                       asp-route-courseSlug="@course.Slug"
-                                       class="btn btn-success btn-sm">
-                                        @(course.CompletedLessons == 0 ? "Start learning" : "Continue")
-                                    </a>
-                                }
-                            </div>
+                    <div class="d-flex align-items-center gap-3 mt-2">
+                        <div class="dh-donut dh-donut--lime" style="--pct:@pct; width:70px; height:70px; font-size:.85rem"
+                             data-label="@(pct)%" role="img" aria-label="@pct percent complete"></div>
+                        <div class="small">
+                            <div class="fw-semibold">@course.CompletedLessons / @course.TotalLessons lesson@(course.TotalLessons == 1 ? "" : "s")</div>
+                            <div class="text-secondary">@(finished ? "All done, great job!" : course.CompletedLessons == 0 ? "Ready when you are" : "Keep going!")</div>
                         </div>
                     </div>
+
+                    <div class="course-card-foot">
+                        @if (finished)
+                        {
+                            <a asp-controller="MyCourses" asp-action="Learn" asp-route-courseSlug="@course.Slug" class="btn btn-sm btn-outline-secondary">Review lessons</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="MyCourses" asp-action="Learn" asp-route-courseSlug="@course.Slug" class="btn btn-success btn-sm">
+                                @(course.CompletedLessons == 0 ? "Start learning" : "Continue")
+                            </a>
+                        }
+                        <a asp-controller="MyCourses" asp-action="Learn" asp-route-courseSlug="@course.Slug" class="dh-arrow" aria-label="Open @course.Title"><i class="bi bi-chevron-right"></i></a>
+                    </div>
                 </div>
-            }
-        </div>
-    }
-</div>
+            </div>
+        }
+    </div>
+}

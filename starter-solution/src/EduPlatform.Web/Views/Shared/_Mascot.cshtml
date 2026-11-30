@@ -1,0 +1,57 @@
+@* UI-1: "Bit", the Play mascot. Inline SVG (no asset to load), drawn in the theme's ink + pastels.
+   Model = mood: "happy" (default) | "think" | "cheer" | "oops". Decorative: the speech bubble next to it carries the words. *@
+@model string?
+@{
+    var mood = Model ?? "happy";
+}
+<svg class="dh-mascot dh-mascot--@mood" viewBox="0 0 120 130" aria-hidden="true" focusable="false">
+    <!-- antenna -->
+    <line x1="60" y1="8" x2="60" y2="26" stroke="#24204A" stroke-width="4" stroke-linecap="round" />
+    <circle class="dh-mascot-bulb" cx="60" cy="10" r="7" fill="#DCEF8C" stroke="#24204A" stroke-width="3" />
+    <!-- shadow + head -->
+    <rect x="20" y="30" width="86" height="66" rx="22" fill="#24204A" />
+    <rect x="14" y="24" width="86" height="66" rx="22" fill="#EADCF8" stroke="#24204A" stroke-width="3.5" />
+    <!-- face screen -->
+    <rect x="26" y="36" width="62" height="42" rx="14" fill="#FFFFFF" stroke="#24204A" stroke-width="3" />
+    @if (mood == "cheer")
+    {
+        <path d="M38 54 q6 -8 12 0" fill="none" stroke="#24204A" stroke-width="4" stroke-linecap="round" />
+        <path d="M64 54 q6 -8 12 0" fill="none" stroke="#24204A" stroke-width="4" stroke-linecap="round" />
+        <path d="M44 63 q13 12 26 0 z" fill="#24204A" />
+    }
+    else if (mood == "oops")
+    {
+        <circle cx="44" cy="53" r="4.5" fill="#24204A" />
+        <circle cx="70" cy="53" r="4.5" fill="#24204A" />
+        <ellipse cx="57" cy="67" rx="6" ry="5" fill="none" stroke="#24204A" stroke-width="3.5" />
+    }
+    else if (mood == "think")
+    {
+        <circle cx="44" cy="52" r="4.5" fill="#24204A" />
+        <circle cx="70" cy="50" r="4.5" fill="#24204A" />
+        <path d="M47 67 h20" stroke="#24204A" stroke-width="4" stroke-linecap="round" />
+    }
+    else
+    {
+        <circle cx="44" cy="52" r="5" fill="#24204A" />
+        <circle cx="70" cy="52" r="5" fill="#24204A" />
+        <path d="M45 63 q12 10 24 0" fill="none" stroke="#24204A" stroke-width="4" stroke-linecap="round" />
+    }
+    <!-- cheeks -->
+    <circle cx="35" cy="64" r="4" fill="#FFB8B0" />
+    <circle cx="79" cy="64" r="4" fill="#FFB8B0" />
+    <!-- body -->
+    <rect x="34" y="94" width="46" height="30" rx="12" fill="#D9BCFA" stroke="#24204A" stroke-width="3.5" />
+    <circle cx="57" cy="109" r="5" fill="#DCEF8C" stroke="#24204A" stroke-width="2.5" />
+    <!-- arms -->
+    @if (mood == "cheer")
+    {
+        <path d="M34 100 L18 84" stroke="#24204A" stroke-width="5" stroke-linecap="round" />
+        <path d="M80 100 L96 84" stroke="#24204A" stroke-width="5" stroke-linecap="round" />
+    }
+    else
+    {
+        <path d="M34 104 L22 114" stroke="#24204A" stroke-width="5" stroke-linecap="round" />
+        <path d="M80 104 L92 114" stroke="#24204A" stroke-width="5" stroke-linecap="round" />
+    }
+</svg>

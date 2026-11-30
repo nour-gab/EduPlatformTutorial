@@ -1,50 +1,81 @@
-@* EduPlatform.Web/Views/Home/Index.cshtml — Ch.13 *@
+@* EduPlatform.Web/Views/Home/Index.cshtml — Ch.13, restyled in UI-1 ("Explore our learning catalog") *@
 @using EduPlatform.Web.ViewModels
 @model HomeViewModel
 @{
-    ViewData["Title"] = "Invest in your education";
+    ViewData["Title"] = "Explore our learning catalog";
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<section class="hero-cta text-center">
-    <h1>Invest in your education</h1>
-    <p class="lead">World-class courses from industry experts. Learn at your pace, build your future.</p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg">
-            Get started — it's free
-        </a>
-    }
-    else
-    {
-        <a asp-controller="MyCourses" asp-action="Index" class="btn btn-success btn-lg">
-            Continue learning
-        </a>
-    }
-</section>
+<section class="dh-catalog-hero">
+    <h1 class="dh-hero-title">Explore our learning catalog</h1>
+    <p class="dh-hero-lead">
+        Your home for learning to code and more. Take courses from real instructors, then
+        practise on the <strong>Play</strong> map: read the code, bet on your answer, and earn stars.
+    </p>
 
-@* Category chips *@
-<section class="mb-4">
-    @await Component.InvokeAsync("CategoryChips", new { activeSlug = (string?)ViewData["categorySlug"] })
-</section>
+    <form asp-controller="Home" asp-action="Index" method="get" class="dh-search dh-search--lime" role="search">
+        <label for="catalog-search" class="visually-hidden">Search courses</label>
+        <input id="catalog-search" name="q" type="search" placeholder="What do you want to learn?" value="@Model.SearchText" />
+        @if (ViewData["categorySlug"] is string cat && cat.Length > 0) { <input type="hidden" name="categorySlug" value="@cat" /> }
+        <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
 
-@* Most popular — 2x2 grid wrapped in HTMX target *@
-<section>
-    <h2 class="h4 mb-3">Most popular</h2>
-    <div id="popular-grid">
-        <partial name="_PopularGrid" model="Model.Popular" />
+    <div class="dh-filter-row">
+        @await Component.InvokeAsync("CategoryChips", new { activeSlug = (string?)ViewData["categorySlug"] })
     </div>
+
+    @if (!signedIn)
+    {
+        <div class="text-center mt-4">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg">Get started — it's free</a>
+        </div>
+    }
 </section>
 
-@* Latest courses — horizontal grid *@
-<section class="mt-5">
-    <h2 class="h4 mb-3">New this week</h2>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-        @foreach (var course in Model.Latest)
+<hr class="dh-rule" />
+
+@if (Model.SearchResults is { } results)
+{
+    <section aria-live="polite">
+        <div class="dh-section-title">
+            <h2>Results for “@Model.SearchText”</h2>
+            <a asp-controller="Home" asp-action="Index" class="dh-pill dh-pill--white"><i class="bi bi-x-lg"></i> Clear</a>
+        </div>
+        @if (results.Count == 0)
         {
-            <div class="col">
-                <partial name="_CourseCard" model="course" />
+            <div class="dh-empty">
+                <i class="bi bi-binoculars"></i>
+                <p class="mt-2 mb-0">No courses match “@Model.SearchText” yet. Try a shorter word.</p>
             </div>
         }
-    </div>
-</section>
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-3 g-4" data-testid="search-results">
+                @foreach (var course in results)
+                {
+                    <div class="col"><partial name="_CourseCard" model="course" /></div>
+                }
+            </div>
+        }
+    </section>
+}
+else
+{
+    @* Most popular — HTMX target for the category chips (Ch.14) *@
+    <section>
+        <div class="dh-section-title"><h2>Most popular</h2></div>
+        <div id="popular-grid">
+            <partial name="_PopularGrid" model="Model.Popular" />
+        </div>
+    </section>
 
+    <section>
+        <div class="dh-section-title"><h2>New this week</h2></div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-3 g-4">
+            @foreach (var course in Model.Latest)
+            {
+                <div class="col"><partial name="_CourseCard" model="course" /></div>
+            }
+        </div>
+    </section>
+}

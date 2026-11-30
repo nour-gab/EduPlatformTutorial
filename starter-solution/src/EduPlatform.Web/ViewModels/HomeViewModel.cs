@@ -10,4 +10,6 @@ namespace EduPlatform.Web.ViewModels;
 public record HomeViewModel(
     IReadOnlyList<CourseCardDto>  Popular,
     IReadOnlyList<CourseCardDto>  Latest,
-    IReadOnlyList<CategoryDto>   Categories);
+    IReadOnlyList<CategoryDto>   Categories,
+    string?                      SearchText = null,
+    IReadOnlyList<CourseCardDto>? SearchResults = null);

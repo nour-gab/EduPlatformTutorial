@@ -1,11 +1,16 @@
-@* EduPlatform.Web/Views/Shared/_PopularGrid.cshtml — Ch.14 partial for AJAX/HTMX chip filtering *@
+@* EduPlatform.Web/Views/Shared/_PopularGrid.cshtml — Ch.14 partial for HTMX chip filtering *@
 @using EduPlatform.Application.Courses.Queries.GetPopularCourses
 @model IReadOnlyList<CourseCardDto>
-<div class="row row-cols-1 row-cols-md-2 g-4">
-    @foreach (var course in Model)
-    {
-        <div class="col">
-            <partial name="_CourseCard" model="course" />
-        </div>
-    }
-</div>
+@if (Model.Count == 0)
+{
+    <div class="dh-empty"><i class="bi bi-inbox"></i><p class="mt-2 mb-0">No courses in this category yet.</p></div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 g-4">
+        @foreach (var course in Model)
+        {
+            <div class="col"><partial name="_CourseCard" model="course" /></div>
+        }
+    </div>
+}

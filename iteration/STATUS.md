@@ -37,8 +37,8 @@
 | 18 | My Courses & Progress Tracking | completed | 9/9 | uses `charts` skill for the activity bar chart |
 | 19 | Instructor Portal | completed | 10/10 | |
 | 20 | Admin Dashboard | completed | 11/11 | uses `charts` + optionally `xlsx` |
-| 21 | Profile Sidebar Component | not_started | 0/? | |
-| 22 | Design Patterns Catalog | not_started | 0/? | uses `pdf` skill for printable cheat sheet |
+| 21 | Profile Sidebar Component | not_started | 9/9 | |
+| 22 | Design Patterns Catalog | completed | 4/4 | uses `pdf` skill for printable cheat sheet |
 | 23 | Anti-Patterns & Production Hardening | not_started | 0/? | recommend `/ponytail-plan` — broadest chapter |
 | 24 | Testing Strategy | not_started | 0/? | |
 | 25 | Deployment & DevOps | not_started | 0/? | |

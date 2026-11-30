@@ -1,63 +1,45 @@
-/* profile-sidebar.css — Ch.21 §21.5 ProfileSidebar component */
+/* profile-sidebar.css — Ch.21 §21.5 ProfileSidebar component, UI-1 sticker look */
 .profile-sidebar .sidebar-card {
-  background-color: var(--bg-card);
-  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 1rem;
+  padding: 1.15rem 1.25rem;
 }
-
+.profile-sidebar .sidebar-card--profile { background: var(--lavender); }
+.profile-sidebar .sidebar-title { font-weight: 700; }
 .profile-sidebar .min-w-0 { min-width: 0; }
 
 .profile-sidebar .avatar-initials {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background-color: var(--accent-purple);
-  color: var(--text-primary);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 12px;
-  font-size: 1rem;
+  width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%;
+  background: var(--lime); border: 1.5px solid var(--ink); color: var(--ink);
+  font-weight: 700; font-size: 1.1rem;
+  display: inline-flex; align-items: center; justify-content: center; margin-right: 12px;
 }
-.profile-sidebar .avatar-img { object-fit: cover; flex-shrink: 0; }
+.profile-sidebar .avatar-img { object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--ink); }
+
+/* Stats (streak / stars / solved), like "Highest Streak · Earned Badges" in ref_ui */
+.profile-sidebar .sidebar-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: .5rem; }
+.profile-sidebar .sidebar-stat { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.profile-sidebar .sidebar-stat-icon {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--ink); font-size: 1.35rem; margin-bottom: .2rem;
+}
+.profile-sidebar .sidebar-stat-icon--flame { background: var(--lime); }
+.profile-sidebar .sidebar-stat-icon--star { background: var(--sun); }
+.profile-sidebar .sidebar-stat-icon--badge { background: var(--purple); }
+.profile-sidebar .sidebar-stat-num { font-size: 1.3rem; font-weight: 700; line-height: 1; }
+.profile-sidebar .sidebar-stat-label { font-size: .75rem; color: var(--ink-soft); }
 
 /* Weekly activity bars */
-.profile-sidebar .activity-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 96px;
-  margin: 0.75rem 0 0.5rem;
-}
-.profile-sidebar .activity-bar-col {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-}
-.profile-sidebar .activity-bar {
-  width: 100%;
-  border-radius: 6px;
-  background-color: var(--accent-green);
-}
-.profile-sidebar .activity-bar.is-today { background-color: var(--btn-success); }
-.profile-sidebar .activity-bar-label {
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  margin-top: 4px;
-}
+.profile-sidebar .activity-bars { display: flex; align-items: flex-end; gap: 7px; height: 104px; margin: .85rem 0 .5rem; }
+.profile-sidebar .activity-bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.profile-sidebar .activity-bar { width: 100%; border-radius: 8px 8px 4px 4px; background: var(--purple); border: 1px solid var(--ink); }
+.profile-sidebar .activity-bar.is-today { background: var(--lime); }
+.profile-sidebar .activity-bar-label { font-size: .7rem; color: var(--ink-soft); margin-top: 4px; }
 
 /* My courses rows */
-.profile-sidebar .sidebar-course { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.profile-sidebar .sidebar-course { border-bottom: 1px dashed rgba(36, 32, 74, .2); }
 .profile-sidebar .sidebar-course:last-child { border-bottom: none; }
-.profile-sidebar .sidebar-course-swatch {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 8px;
-}
+.profile-sidebar .sidebar-course-swatch { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--ink); }
+.profile-sidebar .sidebar-course .dh-arrow { width: 1.8rem; height: 1.8rem; font-size: .8rem; }

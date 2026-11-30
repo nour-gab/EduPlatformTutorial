@@ -9,7 +9,7 @@
 }
 <div class="sidebar-card mb-3">
     <div class="d-flex justify-content-between align-items-baseline">
-        <span class="small text-muted">Activity this week</span>
+        <span class="sidebar-title">Activity this week</span>
         <span class="fw-semibold">@(hours > 0 ? $"{hours}h " : "")@(minutes)m</span>
     </div>
     <div class="activity-bars" role="img"
@@ -23,5 +23,5 @@
             </div>
         }
     </div>
-    <div class="small text-success fw-semibold">@Model.PerformanceLabel</div>
+    <div class="small fw-semibold"><span class="dh-tag dh-tag--lime">@Model.PerformanceLabel</span></div>
 </div>

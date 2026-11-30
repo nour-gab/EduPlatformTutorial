@@ -44,13 +44,15 @@ public sealed class AttemptsByStudentSpec : Specification<PuzzleAttempt>
     public AttemptsByStudentSpec(Guid studentId) => Query.Where(a => a.StudentId == studentId);
 }
 
-/// <summary>Just the points column: the header total is SUM(Points) (roadmap §5).</summary>
-public sealed class PointsByStudentSpec : Specification<PuzzleAttempt, int>
+public sealed record AttemptScoreRow(int Points, bool IsCorrect, DateTime AnsweredAt);
+
+/// <summary>Just what the top bar needs: points (total = SUM, roadmap §5), correctness, and the day for the streak.</summary>
+public sealed class AttemptScoreRowsSpec : Specification<PuzzleAttempt, AttemptScoreRow>
 {
-    public PointsByStudentSpec(Guid studentId)
+    public AttemptScoreRowsSpec(Guid studentId)
     {
         Query.Where(a => a.StudentId == studentId);
-        Query.Select(a => a.Points);
+        Query.Select(a => new AttemptScoreRow(a.Points, a.IsCorrect, a.AnsweredAt));
     }
 }
 

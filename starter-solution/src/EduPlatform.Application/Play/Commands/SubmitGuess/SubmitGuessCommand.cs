@@ -15,7 +15,7 @@ namespace EduPlatform.Application.Play.Commands.SubmitGuess;
 /// what stops "change the wager after seeing the answer" is that the answer is only revealed by
 /// this command, after the attempt is stored.
 /// </summary>
-[InvalidatesCache("PlayPoints:{UserId}")]
+[InvalidatesCache("PlayStats:{UserId}")]
 public record SubmitGuessCommand(Guid PuzzleId, int Chips, string Answer) : IRequest<Result<GuessResultDto>>;
 
 public class SubmitGuessCommandValidator : AbstractValidator<SubmitGuessCommand>

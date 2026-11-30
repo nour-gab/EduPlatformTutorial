@@ -11,6 +11,7 @@
            hx-swap="innerHTML"
            hx-push-url="true"
            class="category-chip @(chip.IsActive ? "active" : "")">
+            <span class="chip-dot" style="background-color: @chip.ColorHex" aria-hidden="true"></span>
             @chip.Name
         </a>
     }

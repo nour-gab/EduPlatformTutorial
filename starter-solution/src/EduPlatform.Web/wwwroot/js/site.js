@@ -22,3 +22,26 @@ window.addEventListener('popstate', function () {
     }
 });
 
+
+// UI-1: icon rail slides in on small screens (burger button in the top bar).
+(function () {
+    var btn = document.getElementById('rail-toggle');
+    var rail = document.getElementById('rail');
+    if (!btn || !rail) return;
+    var desktop = window.matchMedia('(min-width: 992px)');
+    btn.setAttribute('aria-expanded', desktop.matches ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+        // Desktop: hide/show the rail. Phone/tablet: slide it over the page.
+        var open = desktop.matches
+            ? !document.body.classList.toggle('rail-hidden')
+            : rail.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && rail.classList.contains('is-open')) {
+            rail.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+        }
+    });
+})();

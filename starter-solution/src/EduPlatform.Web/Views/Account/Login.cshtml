@@ -5,10 +5,11 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm border-0 mt-5">
+    <div class="col-md-7 col-lg-5">
+        <div class="card mt-4">
             <div class="card-body p-4">
-                <h2 class="text-center mb-4">Welcome back</h2>
+                <div class="text-center mb-2"><partial name="_Mascot" model="@("happy")" /></div>
+                <h1 class="h3 text-center mb-4">Welcome back!</h1>
 
                 <form asp-action="Login" asp-controller="Account" method="post">
                     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
@@ -31,7 +32,7 @@
                         <label asp-for="RememberMe" class="form-check-label small text-muted">Remember me</label>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100 py-2">Log in</button>
+                    <button type="submit" class="btn btn-success btn-lg w-100">Log in</button>
                 </form>
 
                 <p class="text-center mt-3 mb-0">

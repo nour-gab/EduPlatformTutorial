@@ -1,18 +1,23 @@
+@* Login / register / access denied — UI-1 look, no rail. *@
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] — EduPlatform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/play.css" asp-append-version="true" />
 </head>
-<body style="background-color: #E8F5E9; min-height: 100vh;">
+<body class="dh-minimal">
     <div class="container">
-        <div class="text-center py-4">
-            <a asp-controller="Home" asp-action="Index" class="text-decoration-none">
-                <span class="h3 fw-bold">EduPlatform</span>
-            </a>
+        <div class="text-center pt-4 pb-2">
+            <a asp-controller="Home" asp-action="Index" class="dh-brand dh-brand--lg">EduPlatform</a>
         </div>
         @RenderBody()
     </div>

@@ -24,10 +24,10 @@
       "files": [ "jquery.unobtrusive-ajax.min.js" ]
     },
     {
-      "provider": "cdnjs",
+      "provider": "jsdelivr",
       "library": "chart.js@4.4.2",
       "destination": "wwwroot/lib/chart.js",
-      "files": [ "chart.umd.min.js" ]
+      "files": [ "dist/chart.umd.js" ]
     },
     {
       "provider": "cdnjs",

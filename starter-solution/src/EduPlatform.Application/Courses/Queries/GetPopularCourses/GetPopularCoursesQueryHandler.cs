@@ -33,7 +33,8 @@ public class GetPopularCoursesQueryHandler
             c.EnrollmentCount,
             c.Category.ColorHex,
             c.Price.Amount,
-            c.Price.Currency)).ToList();
+            c.Price.Currency,
+            c.Category.Name)).ToList();
 
         return Result.Success((IReadOnlyList<CourseCardDto>)dtos);
     }

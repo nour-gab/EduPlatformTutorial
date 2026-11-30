@@ -49,7 +49,7 @@
     </div>
 }
 
-<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="bg-white rounded-3 shadow-sm p-4">
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="dh-card">
     <div asp-validation-summary="All" class="alert alert-danger small" role="alert"></div>
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="RowVersion" />

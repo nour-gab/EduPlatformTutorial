@@ -1,14 +1,14 @@
-@* EduPlatform.Web/Views/Shared/Components/ProfileSidebar/Default.cshtml — Ch.21 §21.4 *@
+@* EduPlatform.Web/Views/Shared/Components/ProfileSidebar/Default.cshtml — Ch.21 §21.4, UI-1 sticker cards *@
 @model EduPlatform.Web.ViewComponents.ProfileSidebarVm
 
 <div class="profile-sidebar">
     @if (Model.UserCard is { } card)
     {
-        <div class="sidebar-card mb-3">
+        <div class="sidebar-card sidebar-card--profile mb-4">
             <div class="d-flex align-items-center">
                 @if (card.AvatarUrl is not null)
                 {
-                    <img src="@card.AvatarUrl" alt="" class="rounded-circle me-3 avatar-img" width="48" height="48" />
+                    <img src="@card.AvatarUrl" alt="" class="rounded-circle me-3 avatar-img" width="56" height="56" />
                 }
                 else
                 {
@@ -18,8 +18,32 @@
                     <div class="fw-semibold text-truncate">@card.FullName</div>
                     <div class="text-muted small">@card.FriendsCount friends</div>
                 </div>
-                <a asp-controller="Account" asp-action="Profile" class="small text-decoration-none" title="Edit profile">Edit</a>
+                <a asp-controller="Account" asp-action="Profile" class="dh-pill dh-pill--white" title="Edit profile">Edit</a>
             </div>
+        </div>
+    }
+
+    @if (Model.Play is { } play)
+    {
+        <div class="sidebar-card mb-4">
+            <div class="sidebar-stats">
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-icon sidebar-stat-icon--flame"><i class="bi bi-fire"></i></span>
+                    <span class="sidebar-stat-num">@play.Streak</span>
+                    <span class="sidebar-stat-label">Day streak</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-icon sidebar-stat-icon--star"><i class="bi bi-star-fill"></i></span>
+                    <span class="sidebar-stat-num">@Math.Max(0, play.Points)</span>
+                    <span class="sidebar-stat-label">Stars</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-icon sidebar-stat-icon--badge"><i class="bi bi-award-fill"></i></span>
+                    <span class="sidebar-stat-num">@play.Solved</span>
+                    <span class="sidebar-stat-label">Levels solved</span>
+                </div>
+            </div>
+            <a asp-controller="Play" asp-action="Index" class="btn btn-success btn-sm w-100 mt-3"><i class="bi bi-map"></i> Open the adventure map</a>
         </div>
     }
 
@@ -30,13 +54,14 @@
 
     @if (Model.MyCourses.Count > 0)
     {
-        <div class="sidebar-card mb-3">
+        <div class="sidebar-card mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="small text-muted">My courses</span>
-                <a asp-controller="MyCourses" asp-action="Index" class="small text-decoration-none">View all</a>
+                <span class="sidebar-title">My courses</span>
+                <a asp-controller="MyCourses" asp-action="Index" class="small fw-semibold">View all</a>
             </div>
             @foreach (var course in Model.MyCourses)
             {
+                var pct = course.TotalLessons == 0 ? 0 : course.CompletedLessons * 100 / course.TotalLessons;
                 <a asp-controller="MyCourses" asp-action="Learn" asp-route-courseSlug="@course.Slug"
                    class="sidebar-course text-decoration-none text-reset d-flex align-items-center py-2">
                     <div class="sidebar-course-swatch me-2" style="background-color: @course.CategoryColorHex"></div>
@@ -46,13 +71,13 @@
                             ★ @course.AverageRating.ToString("0.0")
                             · @course.CompletedLessons/@course.TotalLessons lessons
                         </div>
-                        <div class="progress mt-1" style="height: 4px;" role="progressbar"
+                        <div class="progress mt-1" style="height: 8px;" role="progressbar"
                              aria-label="Course progress"
                              aria-valuenow="@course.CompletedLessons" aria-valuemin="0" aria-valuemax="@course.TotalLessons">
-                            <div class="progress-bar bg-success"
-                                 style="width: @(course.TotalLessons == 0 ? 0 : course.CompletedLessons * 100 / course.TotalLessons)%"></div>
+                            <div class="progress-bar" style="width: @pct%"></div>
                         </div>
                     </div>
+                    <span class="dh-arrow ms-2" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
                 </a>
             }
         </div>
@@ -60,7 +85,7 @@
     else if (Model.UserCard is not null)
     {
         @* §21.7 empty state: tell a new user what to do next *@
-        <div class="sidebar-card mb-3 text-center">
+        <div class="sidebar-card mb-4 text-center">
             <p class="small text-muted mb-2">You haven't enrolled in any courses yet.</p>
             <a asp-controller="Home" asp-action="Index" class="btn btn-success btn-sm">Browse courses</a>
         </div>

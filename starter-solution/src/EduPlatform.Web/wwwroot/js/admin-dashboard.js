@@ -8,6 +8,13 @@
     if (!el || typeof Chart === 'undefined') return;
     var data = JSON.parse(el.textContent);
 
+    // UI-1: charts follow the theme (Poppins, ink outlines, pastel fills) and respect reduced motion.
+    var css = getComputedStyle(document.documentElement);
+    var ink = css.getPropertyValue('--ink').trim() || '#24204A';
+    Chart.defaults.font.family = css.getPropertyValue('--bs-body-font-family').trim() || 'Poppins, sans-serif';
+    Chart.defaults.color = ink;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
+
     var enrollCanvas = document.getElementById('enrollmentsChart');
     if (enrollCanvas) {
         new Chart(enrollCanvas, {
@@ -16,7 +23,7 @@
                 labels: data.enrollments.dates.map(function (d) {
                     return new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' });
                 }),
-                datasets: [{ label: 'Enrollments', data: data.enrollments.counts, backgroundColor: '#43A047', borderRadius: 4 }]
+                datasets: [{ label: 'Enrollments', data: data.enrollments.counts, backgroundColor: css.getPropertyValue('--purple').trim() || '#D9BCFA', borderColor: ink, borderWidth: 1.5, borderRadius: 6 }]
             },
             options: {
                 plugins: { legend: { display: false } },
@@ -35,9 +42,9 @@
                     label: 'Revenue (USD)',
                     data: data.categories.revenue,
                     backgroundColor: data.categories.colors,
-                    borderColor: '#2E7D32',
-                    borderWidth: 1,
-                    borderRadius: 4
+                    borderColor: ink,
+                    borderWidth: 1.5,
+                    borderRadius: 6
                 }]
             },
             options: {

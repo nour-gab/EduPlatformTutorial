@@ -149,4 +149,24 @@ public class PlayDomainTests
         FluentActions.Invoking(() => PuzzleAttempt.Record(TextPuzzle(), Guid.NewGuid(), Wager.Low, "  \n ", table))
             .Should().Throw<DomainException>();
     }
+
+    // ─── Streak (UI-1) ───────────────────────────────────────────────────────
+
+    private static readonly DateOnly Today = new(2026, 11, 29);
+
+    [Fact]
+    public void Streak_Counts_Consecutive_Days_Ending_Today() =>
+        Streak.Count(new[] { Today, Today.AddDays(-1), Today.AddDays(-2), Today.AddDays(-4) }, Today).Should().Be(3);
+
+    [Fact]
+    public void Streak_Stays_Alive_Until_End_Of_Today() =>
+        Streak.Count(new[] { Today.AddDays(-1), Today.AddDays(-2) }, Today).Should().Be(2);
+
+    [Fact]
+    public void Streak_Breaks_After_A_Missed_Day() =>
+        Streak.Count(new[] { Today.AddDays(-2), Today.AddDays(-3) }, Today).Should().Be(0);
+
+    [Fact]
+    public void Streak_Counts_Several_Answers_On_One_Day_Once() =>
+        Streak.Count(new[] { Today, Today, Today }, Today).Should().Be(1);
 }

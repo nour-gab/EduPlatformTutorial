@@ -1,73 +1,107 @@
-@model EduPlatform.Application.Play.PlayHubDto
+@model PlayHomeVm
 @{
-    ViewData["Title"] = "Play — Guess the Output";
-    var accuracy = Model.Answered > 0 ? (int)Math.Round(100.0 * Model.Correct / Model.Answered) : (int?)null;
+    ViewData["Title"] = "Play — pick a world";
+    var hub = Model.Hub;
 }
 
-<div class="play-hero mb-4">
-    <h1 class="h3 mb-1">Guess the Output</h1>
-    <p class="text-secondary mb-3">
-        Read the code, <strong>wager 1–3 chips</strong> on how sure you are, then type what it prints.
-        Confident and right pays most, confident and wrong costs most.
-    </p>
-    <div class="d-flex flex-wrap gap-2">
-        <span class="play-stat"><i class="bi bi-star-fill text-warning"></i> @Model.TotalPoints points</span>
-        <span class="play-stat"><i class="bi bi-check2-circle"></i> @Model.Answered answered</span>
-        <span class="play-stat"><i class="bi bi-bullseye"></i> @(accuracy is null ? "—" : $"{accuracy}%") accuracy</span>
+<section class="dh-card play-welcome mb-4">
+    <div class="play-welcome-bit">
+        <partial name="_Mascot" model="@(hub.Answered == 0 ? "happy" : "cheer")" />
     </div>
-    <details class="mt-3 small">
-        <summary class="text-secondary">Payout table</summary>
-        <table class="table table-sm payout-table mt-2 mb-0">
-            <thead><tr><th>Wager</th><th>Right</th><th>Wrong</th></tr></thead>
-            <tbody>
-                <tr><td>1 chip</td><td class="text-success">+10</td><td class="text-danger">−2</td></tr>
-                <tr><td>2 chips</td><td class="text-success">+25</td><td class="text-danger">−10</td></tr>
-                <tr><td>3 chips</td><td class="text-success">+50</td><td class="text-danger">−30</td></tr>
-            </tbody>
-        </table>
-    </details>
-</div>
+    <div class="flex-grow-1">
+        <div class="dh-bubble">
+            @if (hub.Answered == 0)
+            {
+                <text>Hi, I'm <strong>Bit</strong>! 👋 Pick a world, read the code, and guess what it prints.
+                Bet more stars when you're sure!</text>
+            }
+            else
+            {
+                <text>Welcome back! You've solved <strong>@hub.Correct</strong> level@(hub.Correct == 1 ? "" : "s") so far.
+                @(Model.Streak > 1 ? $"🔥 {Model.Streak}-day streak — keep it going!" : "Ready for the next one?")</text>
+            }
+        </div>
+        <h1 class="h3 mt-3 mb-0">Adventure map</h1>
+    </div>
+</section>
 
 @if (TempData["Error"] is string err)
 {
     <div class="alert alert-warning">@err</div>
 }
 
-@if (Model.Puzzles.Count == 0)
+<div class="row g-4 mb-2">
+    <div class="col-12">
+        <div class="dh-card play-stats">
+            <div class="play-stat-item">
+                <div class="dh-donut" style="--pct:@Model.PercentDone" data-label="@(Model.PercentDone)%"></div>
+                <div class="play-stat-label">Levels played</div>
+            </div>
+            <div class="play-stat-item">
+                <div class="dh-donut dh-donut--lime" style="--pct:@Model.Accuracy" data-label="@(hub.Answered == 0 ? "—" : $"{Model.Accuracy}%")"></div>
+                <div class="play-stat-label">Right answers</div>
+            </div>
+            <div class="play-stat-item">
+                <div class="play-stat-icon play-stat-icon--flame">🔥</div>
+                <div class="play-stat-num">@Model.Streak</div>
+                <div class="play-stat-label">Day streak</div>
+            </div>
+            <div class="play-stat-item">
+                <div class="play-stat-icon play-stat-icon--star">⭐</div>
+                <div class="play-stat-num">@Math.Max(0, hub.TotalPoints)</div>
+                <div class="play-stat-label">Stars earned</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dh-tabs mt-4">
+    <a class="is-active" aria-current="page">Worlds</a>
+    <a href="#how-betting-works">How betting works</a>
+</div>
+
+@if (Model.Worlds.Count == 0)
 {
-    <div class="text-center py-5 text-secondary">
-        <i class="bi bi-controller display-5"></i>
-        <p class="mt-3">No drills yet. Enroll in a course — its instructor's drills will show up here.</p>
+    <div class="dh-card dh-empty">
+        <partial name="_Mascot" model="@("think")" />
+        <p class="mt-3">No worlds yet! Enroll in a course and its drills will appear here.</p>
         <a asp-controller="Home" asp-action="Index" class="btn btn-success">Browse courses</a>
     </div>
 }
 else
 {
-    <div class="row g-3">
-        @foreach (var p in Model.Puzzles)
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach (var w in Model.Worlds)
         {
-            <div class="col-12 col-md-6">
-                <a asp-action="Puzzle" asp-route-id="@p.Id" class="puzzle-card @(p.Answered ? (p.Correct == true ? "is-correct" : "is-wrong") : "")">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <span class="fw-semibold">@p.Title</span>
-                        @if (p.Answered)
-                        {
-                            <span class="badge @(p.Points >= 0 ? "bg-success" : "bg-danger")">@(p.Points > 0 ? "+" : "")@p.Points</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-light text-dark border">New</span>
-                        }
-                    </div>
-                    <div class="small text-secondary mt-1">
-                        <span class="lang-tag">@p.Language</span>
-                        @p.Topic · @(new string('●', p.Difficulty))@(new string('○', 5 - p.Difficulty))
-                    </div>
-                    <div class="small text-secondary mt-1">
-                        @(p.CourseTitle is null ? "Practice pool" : p.CourseTitle)
+            <div class="col">
+                <a asp-action="World" asp-route-key="@w.Info.Key" class="world-card" style="--world:@w.Info.Color" data-world="@w.Info.Key">
+                    <span class="dh-tag @(w.Complete ? "dh-tag--lime" : "")">@(w.Complete ? "Complete!" : w.Levels.Count == 1 ? "1 level" : $"{w.Levels.Count} levels")</span>
+                    <div class="world-card-emoji" aria-hidden="true">@w.Info.Emoji</div>
+                    <h2 class="world-card-name">@w.Info.Name</h2>
+                    <p class="world-card-tagline">@w.Info.Tagline</p>
+                    <div class="world-card-foot">
+                        <div class="flex-grow-1">
+                            <div class="progress" role="progressbar" aria-label="@w.Info.Name progress"
+                                 aria-valuenow="@w.Done" aria-valuemin="0" aria-valuemax="@w.Levels.Count">
+                                <div class="progress-bar" style="width:@(w.PercentDone)%"></div>
+                            </div>
+                            <div class="small mt-1">⭐ @w.Solved / @w.Levels.Count solved</div>
+                        </div>
+                        <span class="dh-arrow" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
                     </div>
                 </a>
             </div>
         }
     </div>
 }
+
+<section id="how-betting-works" class="dh-card dh-card--lavender mt-5">
+    <h2 class="h5">How betting works</h2>
+    <p class="mb-3">Before you answer, choose how sure you are. Being sure pays big, but guessing wrong when you said
+        "totally sure" costs a lot. Be honest with yourself!</p>
+    <div class="bet-legend">
+        <div class="bet-legend-item"><span class="bet-face">🤔</span><strong>Just guessing</strong><span><span class="text-success">+10</span> / <span class="text-danger">−2</span></span></div>
+        <div class="bet-legend-item"><span class="bet-face">🙂</span><strong>Pretty sure</strong><span><span class="text-success">+25</span> / <span class="text-danger">−10</span></span></div>
+        <div class="bet-legend-item"><span class="bet-face">😎</span><strong>Totally sure!</strong><span><span class="text-success">+50</span> / <span class="text-danger">−30</span></span></div>
+    </div>
+</section>

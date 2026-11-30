@@ -1,11 +1,11 @@
-using EduPlatform.Application.Play.Queries.GetMyPoints;
+using EduPlatform.Application.Play.Queries.GetMyPlayStats;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EduPlatform.Web.ViewComponents;
 
 /// <summary>
-/// ⭐ points in the navbar (DH-1, look from diagrams/ref_ui/Student_portal.png).
+/// ⭐ points + 🔥 streak in the top bar (as in diagrams/ref_ui/Student_portal.png).
 /// A view component, not ViewBag: every page shows it, but no controller should have to fetch it.
 /// The ledger can go negative; the badge shows max(0, total).
 /// </summary>
@@ -19,13 +19,13 @@ public class PlayPointsViewComponent : ViewComponent
     {
         try
         {
-            var result = await _mediator.Send(new GetMyPointsQuery());
+            var result = await _mediator.Send(new GetMyPlayStatsQuery());
             if (!result.IsSuccess) return Content(string.Empty);
-            return View(Math.Max(0, result.Value));
+            return View(result.Value with { Points = Math.Max(0, result.Value.Points) });
         }
         catch (Exception)
         {
-            // A navbar badge must never take the page down.
+            // A top-bar badge must never take the page down.
             return Content(string.Empty);
         }
     }

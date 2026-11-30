@@ -1,8 +1,10 @@
 using Ardalis.Result;
 using EduPlatform.Application.Play;
 using EduPlatform.Application.Play.Commands.SubmitGuess;
+using EduPlatform.Application.Play.Queries.GetMyPlayStats;
 using EduPlatform.Application.Play.Queries.GetPlayHub;
 using EduPlatform.Application.Play.Queries.GetPuzzleForPlay;
+using EduPlatform.Web.ViewModels;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +13,8 @@ namespace EduPlatform.Web.Controllers;
 
 /// <summary>
 /// DecodeHall "Play" area (DH-1): Guess the Output with Confidence Betting.
-/// /play → drill list · /play/{id} → wager + answer, or the reveal once answered.
+/// /play → pick a world · /play/world/{key} → that world's full adventure map (UI-1)
+/// /play/{id} → wager + answer, or the reveal once answered.
 /// </summary>
 [Authorize]
 [Route("play")]
@@ -26,7 +29,19 @@ public class PlayController : Controller
     {
         var result = await _mediator.Send(new GetPlayHubQuery());
         if (!result.IsSuccess) return BadRequest();
-        return View(result.Value);
+        var stats = await _mediator.Send(new GetMyPlayStatsQuery());
+        return View(new PlayHomeVm(result.Value, PlayMap.Build(result.Value), stats.IsSuccess ? stats.Value.Streak : 0));
+    }
+
+    [HttpGet("world/{key}")]
+    public async Task<IActionResult> World(string key)
+    {
+        var result = await _mediator.Send(new GetPlayHubQuery());
+        if (!result.IsSuccess) return BadRequest();
+        var worlds = PlayMap.Build(result.Value);
+        var world = worlds.FirstOrDefault(w => string.Equals(w.Info.Key, key, StringComparison.OrdinalIgnoreCase));
+        if (world is null) return NotFound();
+        return View(new PlayWorldPageVm(world, worlds));
     }
 
     [HttpGet("{id:guid}")]
@@ -67,7 +82,11 @@ public class PlayController : Controller
             return RedirectToAction(nameof(Index));
         }
         if (!result.IsSuccess) return BadRequest();
-        return View("Puzzle", new PuzzlePageVm(result.Value, form));
+
+        // Where this level sits on its world map (breadcrumb + "Next level"). Previews of drafts have none.
+        var hub = await _mediator.Send(new GetPlayHubQuery());
+        var level = hub.IsSuccess ? PlayMap.Locate(PlayMap.Build(hub.Value), id) : null;
+        return View("Puzzle", new PuzzlePageVm(result.Value, form, level));
     }
 }
 
@@ -77,4 +96,4 @@ public class GuessFormVm
     public string? Answer { get; set; }
 }
 
-public record PuzzlePageVm(PuzzlePlayDto Puzzle, GuessFormVm Form);
+public record PuzzlePageVm(PuzzlePlayDto Puzzle, GuessFormVm Form, LevelContext? Level);

@@ -1,0 +1,234 @@
+/* ==========================================================================
+   theme.css — EduPlatform design system (UI-1), taken from diagrams/ref_ui.
+   Hard "sticker" shadows, pill buttons with an ink outline, lavender / lime /
+   periwinkle pastels on a light grey page. Loaded after Bootstrap 5.3 so it
+   restyles every existing page without markup changes.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --ink: #24204A;             /* text, outlines, hard shadows */
+  --ink-soft: #5E5A7A;        /* secondary text (≥ 6:1 on white) */
+  --page: #F5F5F7;
+  --card: #FFFFFF;
+  --lavender: #EADCF8;        /* inputs, search, soft fills */
+  --purple: #D9BCFA;          /* primary actions */
+  --purple-strong: #B98CF2;
+  --lime: #DCEF8C;            /* active / go / success */
+  --lime-soft: #EEF6C8;
+  --periwinkle: #A8A4F2;      /* tags */
+  --coral: #FFB8B0;           /* wrong / danger fill */
+  --sun: #FFE08A;             /* stars, warnings */
+
+  /* Shape */
+  --radius-card: 24px;
+  --radius-btn: 999px;
+  --radius-tile: 16px;
+  --shadow-card: 6px 8px 0 var(--ink);
+  --shadow-pill: 3px 3px 0 var(--ink);
+  --shadow-press: 1px 1px 0 var(--ink);
+  --outline: 1.5px solid var(--ink);
+
+  /* Bootstrap hooks */
+  --bs-body-font-family: 'Poppins', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--page);
+  --bs-secondary-color: var(--ink-soft);
+  --bs-border-color: rgba(36, 32, 74, .18);
+  --bs-link-color: #5B3FC4;
+  --bs-link-color-rgb: 91, 63, 196;
+  --bs-link-hover-color: var(--ink);
+  --bs-link-hover-color-rgb: 36, 32, 74;
+  --bs-success-rgb: 67, 126, 32;
+  --bs-border-radius: 12px;
+  --bs-focus-ring-color: rgba(185, 140, 242, .5);
+
+  /* Legacy tokens used by Ch.13–21 CSS, remapped to the new palette */
+  --bg-mint: var(--page);
+  --bg-card: var(--card);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --accent-pink: #F8C8DC;
+  --accent-orange: var(--sun);
+  --accent-purple: var(--purple);
+  --accent-green: var(--lime);
+  --btn-success: #6C9A1F;
+  --radius-md: var(--radius-card);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--bs-body-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.text-muted, .text-secondary { color: var(--ink-soft) !important; }
+.text-success { color: #437E20 !important; }
+.text-danger { color: #B3261E !important; }
+::selection { background: var(--lime); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--purple-strong); outline-offset: 2px; }
+
+/* ─── Cards ──────────────────────────────────────────────────────────────── */
+.card,
+.dh-card {
+  background: var(--card);
+  border: var(--outline) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.card .card-body { padding: 1.4rem; }
+.card-header, .card-footer { background: transparent; border-color: var(--bs-border-color); }
+.dh-card { padding: 1.4rem 1.5rem; }
+.dh-card--flat { box-shadow: var(--shadow-pill) !important; }
+.dh-card--lavender { background: var(--lavender); }
+.dh-card--lime { background: var(--lime-soft); }
+
+/* ─── Buttons: ink outline + offset shadow, press = shadow shrinks ─────── */
+.btn {
+  --bs-btn-font-weight: 600;
+  border: var(--outline);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  padding: .45rem 1.2rem;
+  transition: transform .08s ease, box-shadow .08s ease, filter .1s ease;
+}
+.btn:hover { color: var(--ink); filter: brightness(.97); border-color: var(--ink); }
+.btn:active, .btn.active { transform: translate(2px, 2px); box-shadow: var(--shadow-press) !important; }
+.btn:disabled, .btn.disabled { box-shadow: none; opacity: .55; border-color: var(--ink); color: var(--ink); }
+.btn-sm { padding: .25rem .85rem; font-size: .85rem; box-shadow: 2px 2px 0 var(--ink); }
+.btn-lg { padding: .7rem 1.8rem; font-size: 1.1rem; }
+
+.btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: var(--purple) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+.btn-success, .btn-success:hover, .btn-success:focus, .btn-success:active { background: var(--lime) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+.btn-secondary, .btn-light { background: var(--lavender) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+.btn-danger, .btn-danger:hover { background: var(--coral) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+.btn-warning { background: var(--sun) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+.btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-danger, .btn-outline-dark, .btn-outline-light {
+  background: var(--card); color: var(--ink); border-color: var(--ink);
+}
+.btn-outline-primary:hover, .btn-outline-secondary:hover, .btn-outline-success:hover { background: var(--lavender); color: var(--ink); }
+.btn-outline-danger:hover { background: var(--coral); color: var(--ink); }
+.btn-link { border: 0; box-shadow: none; color: var(--bs-link-color); padding-inline: .25rem; }
+.btn-link:active { transform: none; }
+.btn-close { box-shadow: none; border: 0; }
+
+/* Round lime arrow button (cards in the references) */
+.dh-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  background: var(--lime); border: var(--outline); color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font-size: 1rem; flex-shrink: 0;
+}
+
+/* ─── Pills, tags, badges ─────────────────────────────────────────────── */
+.dh-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .3rem .95rem; border-radius: var(--radius-btn);
+  background: var(--purple); border: var(--outline); box-shadow: var(--shadow-pill);
+  color: var(--ink); font-weight: 600; font-size: .85rem; text-decoration: none;
+}
+.dh-pill:hover { color: var(--ink); filter: brightness(.97); }
+.dh-pill.is-active, .dh-pill--lime { background: var(--lime); }
+.dh-pill--white { background: var(--card); }
+
+.dh-tag {
+  display: inline-block; padding: .1rem .6rem; border-radius: var(--radius-btn);
+  background: var(--purple); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-size: .7rem; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.dh-tag--lime { background: var(--lime); }
+.dh-tag--peri { background: var(--periwinkle); }
+.dh-tag--sun { background: var(--sun); }
+
+.badge { border-radius: var(--radius-btn); font-weight: 600; padding: .35em .75em; border: 1px solid var(--ink); color: var(--ink) !important; }
+.badge.bg-success { background: var(--lime) !important; }
+.badge.bg-secondary, .badge.bg-light { background: var(--lavender) !important; }
+.badge.bg-info { background: var(--periwinkle) !important; }
+.badge.bg-warning { background: var(--sun) !important; }
+.badge.bg-danger { background: var(--coral) !important; }
+.badge.bg-primary, .badge.bg-dark { background: var(--purple) !important; }
+
+/* ─── Forms ───────────────────────────────────────────────────────────── */
+.form-control, .form-select {
+  border: var(--outline); border-radius: 14px; background-color: var(--card);
+  color: var(--ink); padding: .55rem .9rem;
+}
+.form-control:focus, .form-select:focus { border-color: var(--ink); box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.form-control::placeholder { color: #8A86A3; }
+.form-control[readonly], .form-control:disabled, .form-select:disabled { background: var(--page); }
+.form-label { font-weight: 600; font-size: .9rem; }
+.form-check-input { border: var(--outline); }
+.form-check-input:checked { background-color: var(--purple-strong); border-color: var(--ink); }
+.form-floating > .form-control { padding-top: 1.6rem; }
+.input-group-text { border: var(--outline); background: var(--lavender); color: var(--ink); font-weight: 600; border-radius: 14px; }
+.input-group > .input-group-text:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.input-group > .input-group-text:first-child + .form-control { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+/* ─── Alerts ──────────────────────────────────────────────────────────── */
+.alert { border: var(--outline); border-radius: var(--radius-tile); box-shadow: var(--shadow-pill); color: var(--ink); }
+.alert-success { background: var(--lime-soft); }
+.alert-info { background: var(--lavender); }
+.alert-warning { background: #FFF2C2; }
+.alert-danger { background: #FFE3E0; }
+.alert .alert-link { color: var(--ink); }
+
+/* ─── Tables ──────────────────────────────────────────────────────────── */
+.table { --bs-table-bg: transparent; --bs-table-hover-bg: var(--lavender); color: var(--ink); margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: .8rem 1rem; border-color: rgba(36, 32, 74, .1); }
+.table thead th, .table .table-light th { background: var(--lavender) !important; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.table-responsive {
+  border: var(--outline); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  background: var(--card); overflow-x: auto;
+}
+
+/* ─── Progress ────────────────────────────────────────────────────────── */
+.progress { background: var(--lavender); border: 1px solid var(--ink); border-radius: var(--radius-btn); height: 10px; }
+.progress-bar, .progress-bar.bg-success { background: var(--lime) !important; border-right: 1px solid var(--ink); }
+
+/* ─── Tabs (underlined, like "Job Tracking / Activities") ─────────────── */
+.dh-tabs { display: flex; gap: 2rem; border-bottom: 2px solid var(--ink); margin-bottom: 1.5rem; }
+.dh-tabs a { padding: .4rem 0; font-weight: 600; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.dh-tabs a.is-active, .dh-tabs a:hover { color: var(--ink); border-bottom-color: var(--purple-strong); }
+.nav-tabs { border-bottom: 2px solid var(--ink); }
+.nav-tabs .nav-link { border: 0; color: var(--ink-soft); font-weight: 600; }
+.nav-tabs .nav-link.active { background: transparent; color: var(--ink); border-bottom: 3px solid var(--purple-strong); }
+
+/* ─── Donut (stat cards) — conic-gradient, no library ─────────────────── */
+.dh-donut {
+  --pct: 0; --fill: var(--purple); --track: var(--ink);
+  width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
+  background: conic-gradient(var(--fill) calc(var(--pct) * 1%), var(--track) 0);
+  display: grid; place-items: center;
+}
+.dh-donut::before {
+  content: attr(data-label); grid-area: 1 / 1;
+  width: 62%; height: 62%; border-radius: 50%; background: var(--card);
+  display: grid; place-items: center; font-weight: 700; font-size: .95rem;
+}
+.dh-donut--lime { --fill: var(--lime); }
+
+/* ─── Section headings ────────────────────────────────────────────────── */
+.dh-hero-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; text-align: center; margin-bottom: .5rem; }
+.dh-hero-lead { max-width: 40rem; margin: 0 auto 1.5rem; text-align: center; color: var(--ink-soft); }
+.dh-rule { border: 0; border-top: 2px solid var(--ink); opacity: 1; margin: 1.5rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+
+/* ─── Pills nav (instructor wizard steps) ─────────────────────────────── */
+.nav-pills { gap: .6rem; flex-wrap: wrap; }
+.nav-pills .nav-link {
+  border: 1px solid var(--ink); border-radius: var(--radius-btn); background: var(--lavender);
+  color: var(--ink); font-weight: 600; box-shadow: var(--shadow-pill); padding: .35rem 1rem;
+}
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background: var(--lime); color: var(--ink); }
+
+/* Dropdowns / modals / list groups follow the sticker look too */
+.dropdown-menu, .modal-content { border: var(--outline); border-radius: var(--radius-tile); box-shadow: var(--shadow-card); }
+.list-group { border-radius: var(--radius-tile); }
+.list-group-item { border-color: rgba(36, 32, 74, .12); color: var(--ink); }
+.list-group-item.active { background: var(--lime); border-color: var(--ink); color: var(--ink); }
